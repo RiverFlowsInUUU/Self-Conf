@@ -65,6 +65,13 @@ SMART_POLICY_PRIORITY = (?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.]
 - **OpenClash Smart 内核**：自带 smart + `policy-priority`，但方向与 Surge 相反。
 - **Stash**：`smart`+`policy-priority` 仅 5.1+ Beta（TestFlight），稳定版 5.0 暂不支持。
 
-## 6. 参考
+## 6. 两份可直接用的 OpenClash 覆写模块（按需选）
+
+- **轻量版** [`openclash/Overwrite-smart.conf.example`](../../openclash/Overwrite-smart.conf.example)：只 `proxy-groups*` 把「已有自动组」改成 `type: smart`+权重；**规则集 / 规则 / 应用组保持订阅原样**，不新增不覆盖。
+- **分流版整份覆盖** [`openclash/Overwrite-routing-smart.conf.example`](../../openclash/Overwrite-routing-smart.conf.example)：用 `!` 强制替换 `proxy-groups`(22 组) / `rule-providers`(24 份) / `rules`(26 条) / `dns`，等于把 `clash-routing.js` 的整份分流结构搬进 OpenClash，且 Smart 与 6 个地区组 = **真 smart + policy-priority 权重**。这才是「规则集分流组全都一并覆盖，且 smart 带权重」。
+
+> ⚠️ `!`（强制覆盖）会**丢弃订阅/OpenClash 自带同名结构**，只保留其节点（`include-all: true`）。部署前先备份 `config/`，并在路由器上验证 `proxy-groups/rule-providers/rules/dns` 是否符合预期。
+
+## 7. 参考
 - OpenClash issue #4514（方向澄清，作者亲述）：https://github.com/vernesong/OpenClash/issues/4514
 - OpenClash 覆写 `.conf` 实例（含 `CORE_TYPE=Smart` / `SMART_POLICY_PRIORITY`）：Giveupmoon/OpenClash_Overwrite
