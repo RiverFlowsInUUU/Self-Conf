@@ -43,6 +43,8 @@ OpenClash 作者在 issue [#4514](https://github.com/vernesong/OpenClash/issues/
 
 ## 4. 方向翻转后的模板（示例，系数需真机标定）
 
+可直接取用的示例文件：[`openclash/Overwrite-smart.conf.example`](../../openclash/Overwrite-smart.conf.example)（含以下内容）。
+
 以本仓"低倍率优待 + 高倍率惩罚"的意图，翻到 OpenClash 语义大致是：
 
 ```ini
