@@ -102,7 +102,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 操作手册。逐键语义。审计判据。发版规矩。
 尽在 [`AGENTS.md`](AGENTS.md)。
 
-> 🧩 想把分流思路移植到 **OpenClash（Smart 内核）**？OpenClash **不跑 JS**——它的"脚本等价物"是覆写模块 `.conf` 的 `[YAML]` 段（内置 YAML.rb 引擎，`proxy-groups*` 批量改分流组）；且 `policy-priority` **方向与 Surge 相反**（<1 降、>1 升）。见 [`openclash-smart.md`](self-conf-skills/references/openclash-smart.md)。
+> 🧩 OpenClash 用户：直接用 [`openclash/routing.yaml`](openclash/routing.yaml)（分流版，与 mihomo 一致，仅把 Smart/地区组换成**真 `smart` + `policy-priority` 权重**、去掉倍率分档）。需 OpenClash 用 Smart 内核；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
 
 ---
 
