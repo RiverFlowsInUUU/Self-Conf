@@ -86,6 +86,8 @@
 
 ⇒ 「为什么脚本做不到」的完整推导见 [`profiles/clash.md`](./profiles/clash.md) §7.2。
 
+> ⚠️ **OpenClash（Smart 内核）另说**：它的 `SMART_POLICY_PRIORITY` / `policy-priority` 系数**方向与 Surge 相反** —— 作者确认「<1 降低优先级、>1 提高优先级」，而 Surge 是「<1 提高、>1 降低」。**系数不能照抄**（会把"优待低倍率"变成"惩罚"）。且 OpenClash 的覆写是 INI `.conf` + `ruby_map_edit`（Ruby），**不是 JS**。详见 [`openclash-smart.md`](./openclash-smart.md)。
+
 ### 3.2 节点入组：四个键名，三种机制
 
 | 侧 | 键 | 说明 |

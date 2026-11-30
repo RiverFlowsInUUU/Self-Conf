@@ -102,6 +102,8 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 操作手册。逐键语义。审计判据。发版规矩。
 尽在 [`AGENTS.md`](AGENTS.md)。
 
+> 🧩 想把分流思路移植到 **OpenClash（Smart 内核）**？注意它的 `policy-priority` **方向与 Surge 相反**（<1 降、>1 升），且覆写是 INI `.conf` + Ruby（**不是 JS**），见 [`openclash-smart.md`](self-conf-skills/references/openclash-smart.md)。
+
 ---
 
 <div align="center">
