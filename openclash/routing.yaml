@@ -2,7 +2,8 @@
 #  OpenClash 专用 · routing 版（真 smart + 权重）—— 由 run/build_openclash.py 生成，勿手改
 # ============================================================================
 #  本文件 = clash/profiles/routing.yaml 的 OpenClash 版：结构/规则集/规则/DNS/provider 与
-#  mihomo 一致，仅把自动组换成 type: smart + policy-priority，并删除 Low/Auto/High Mult.。
+#  mihomo 一致（OpenClash 即 mihomo 一派），仅把自动组换成 type: smart + policy-priority，
+#  删除 Low/Auto/High Mult.，并给「全节点池」自动组(Smart/Proxy)加信息行 exclude-filter。
 #  ⚠️ 导入前改 proxy-providers.Airport.url 为你的订阅；OpenClash 内核选 Smart。
 #  ⚠️ policy-priority 方向与 Surge 相反（>1 升权、<1 降权）；系数为示意值，需真机标定。
 #  ⚠️ 已刻意不用 lookbehind/lookahead —— 任何正则引擎都能正确匹配。
@@ -34,6 +35,7 @@ proxy-groups:
 - name: Smart
   type: smart
   include-all: true
+  exclude-filter: 剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB
   policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
   icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Auto.png
 - name: ChatGPT

@@ -22,7 +22,8 @@ O8  每个 OpenClash 组：type=smart 的必须带非空 `policy-priority`，且
     对应组 type ∈ {url-test, fallback, smart}；type=select 的其 mihomo 对应
     组 type=select 且 `proxies` 相同。
 O9  OpenClash 里不得残留 url-test / fallback 组（自动组必须都已改成 smart）。
-O10 有名 filter / exclude-filter 的组，两侧取值相同。
+O10 有名 filter 的组两侧取值相同；exclude-filter 允许 OpenClash 在 mihomo 基础上**追加**
+    信息行排除（mihomo 的每一项都必须仍被 OpenClash 包含，防误删）。
 
 退出码：0 = 同步 · 1 = 漂移 · 2 = 前置不达标（文件缺失/解析失败）
 用法：python self-conf-skills/gates/check_openclash_sync.py [仓库根]
@@ -41,7 +42,9 @@ import yaml
 DBL = {"Low Mult.", "Auto", "High Mult."}
 PAIRS = [
     ("openclash/routing.yaml", "clash/profiles/routing.yaml"),
+    ("openclash/routing.min.yaml", "clash/profiles/routing.yaml"),
     ("openclash/lazy.yaml", "clash/profiles/lazy.yaml"),
+    ("openclash/lazy.min.yaml", "clash/profiles/lazy.yaml"),
 ]
 
 
@@ -92,9 +95,15 @@ def check_pair(root, oc_rel, mih_rel, bad):
         elif t == "select":
             if mg.get("type") != "select" or g.get("proxies") != mg.get("proxies"):
                 bad.append("O8 %s：select 组 `%s` 与 mihomo 不一致" % (tag, name))
-        for fk in ("filter", "exclude-filter"):
-            if (g.get(fk) or None) != (mg.get(fk) or None):
-                bad.append("O10 %s：组 `%s` 的 `%s` 不一致" % (tag, name, fk))
+        # filter 必须逐字相同
+        if (g.get("filter") or None) != (mg.get("filter") or None):
+            bad.append("O10 %s：组 `%s` 的 filter 不一致" % (tag, name))
+        # exclude-filter：mihomo 的每一项都必须仍被 OpenClash 包含（允许追加信息行排除）
+        m_terms = [t for t in (mg.get("exclude-filter") or "").split("|") if t]
+        o_terms = (g.get("exclude-filter") or "").split("|")
+        miss = [t for t in m_terms if t not in o_terms]
+        if miss:
+            bad.append("O10 %s：组 `%s` exclude-filter 少了 mihomo 的 %r" % (tag, name, miss))
 
 
 def main():

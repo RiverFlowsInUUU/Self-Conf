@@ -2,7 +2,8 @@
 #  OpenClash 专用 · lazy 版（真 smart + 权重）—— 由 run/build_openclash.py 生成，勿手改
 # ============================================================================
 #  本文件 = clash/profiles/lazy.yaml 的 OpenClash 版：结构/规则集/规则/DNS/provider 与
-#  mihomo 一致，仅把自动组换成 type: smart + policy-priority，并删除 Low/Auto/High Mult.。
+#  mihomo 一致（OpenClash 即 mihomo 一派），仅把自动组换成 type: smart + policy-priority，
+#  删除 Low/Auto/High Mult.，并给「全节点池」自动组(Smart/Proxy)加信息行 exclude-filter。
 #  ⚠️ 导入前改 proxy-providers.Airport.url 为你的订阅；OpenClash 内核选 Smart。
 #  ⚠️ policy-priority 方向与 Surge 相反（>1 升权、<1 降权）；系数为示意值，需真机标定。
 #  ⚠️ 已刻意不用 lookbehind/lookahead —— 任何正则引擎都能正确匹配。

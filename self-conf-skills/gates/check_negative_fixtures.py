@@ -75,6 +75,8 @@ def _build_sandbox(dst):
         "clash/profiles/routing.min.yaml",
         "openclash/lazy.yaml",
         "openclash/routing.yaml",
+        "openclash/lazy.min.yaml",
+        "openclash/routing.min.yaml",
         "clash/override/clash-routing.js",
         "clash/override/clash-lazy.js",
         # ⚠️ 2026-10-11：check_min_pair 的对拍面扩到了覆写脚本 4 对 ⇒ 沙箱必须带上，

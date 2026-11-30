@@ -31,7 +31,7 @@
 | <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Surge-Icon.png" height="20" alt=""> **Surge** | [`surge-lazy.min.conf`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/surge/profiles/lazy.min.conf) | [`surge-routing.min.conf`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/surge/profiles/routing.min.conf) |
 | <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Egern-Icon.png" height="20" alt=""> **Egern** | [`egern-lazy.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/egern/profiles/lazy.min.yaml) | [`egern-routing.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/egern/profiles/routing.min.yaml) |
 | <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/mihomo-Icon.png" height="20" alt=""> **mihomo** | [`clash-lazy.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/clash/profiles/lazy.min.yaml) | [`clash-routing.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/clash/profiles/routing.min.yaml) |
-| <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/mihomo-Icon.png" height="20" alt=""> **OpenClash**<br><sub>Smart 内核</sub> | [`openclash-lazy.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/openclash/lazy.yaml) | [`openclash-routing.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/openclash/routing.yaml) |
+| <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/mihomo-Icon.png" height="20" alt=""> **OpenClash**<br><sub>Smart 内核</sub> | [`openclash-lazy.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/openclash/lazy.min.yaml) | [`openclash-routing.min.yaml`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/openclash/routing.min.yaml) |
 | <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/mihomo-Icon.png" height="20" alt=""> **mihomo**<br><sub>覆写脚本</sub> | [`clash-lazy.min.js`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/clash/override/clash-lazy.min.js) | [`clash-routing.min.js`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/clash/override/clash-routing.min.js) |
 | <img src="https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Stash-Icon.png" height="20" alt=""> **Stash**<br><sub>覆写脚本</sub> | [`stash-lazy.min.stoverride`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/stash/override/stash-lazy.min.stoverride) | [`stash-routing.min.stoverride`](https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/stash/override/stash-routing.min.stoverride) |
 
@@ -103,7 +103,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 操作手册。逐键语义。审计判据。发版规矩。
 尽在 [`AGENTS.md`](AGENTS.md)。
 
-> 🧩 **OpenClash（Smart 内核）**：直接给现成 mihomo YAML —— 分流版 [`openclash/routing.yaml`](openclash/routing.yaml)、懒人版 [`openclash/lazy.yaml`](openclash/lazy.yaml)。两者与 mihomo 各版一致，仅把自动组换成**真 `smart` + `policy-priority` 权重**（不再用倍率分档）。需内核选 Smart；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
+> 🧩 **OpenClash（Smart 内核，归 mihomo 一派）**：给现成 mihomo YAML —— 分流版 [`openclash/routing.min.yaml`](openclash/routing.min.yaml)、懒人版 [`openclash/lazy.min.yaml`](openclash/lazy.min.yaml)（精简版，喂 OpenClash）；同目录另有**带注释版** `openclash/routing.yaml`、`openclash/lazy.yaml`（人看）。两者与 mihomo 各版一致，仅自动组换成**真 `smart` + `policy-priority` 权重**（不用倍率分档）。需内核选 Smart；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
 
 ---
 
