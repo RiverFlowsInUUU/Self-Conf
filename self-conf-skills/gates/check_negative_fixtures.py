@@ -181,6 +181,9 @@ def main():
              [PY, os.path.join(GATES, "check_ad_caliber.py"), sb]),
             ("check_waiver_usage",
              [PY, os.path.join(GATES, "check_waiver_usage.py"), sb]),
+            # 2026-11-30 新增：五档权重闸门（多档有序一致性）
+            ("check_priority_weight",
+             [PY, os.path.join(GATES, "check_priority_weight.py"), sb]),
         ]
         for nm, argv in baselines:
             rc, out = _run(argv)
@@ -359,9 +362,22 @@ def main():
             "rfu-ads")
         passed += c12
 
+        # 13 · 权重闸门：Egern 某 smart 组少一档（有序序列与其它组不一致）
+        #     ⚠️ 五档权重是本仓 2026-11-30 核心改动；判据若被改坏（如只比首档、
+        #     或对多档解析退化成单档），必须能当场判负 —— 否则权重口径静默失效。
+        c13 = _case(
+            "权重·Egern 少一档",
+            lambda: _mutate(
+                os.path.join(sb, "egern", "profiles", "routing.yaml"),
+                '      "(?<![\\\\d.])0\\\\.[5-9]": 0.5',
+                ""),
+            [PY, os.path.join(GATES, "check_priority_weight.py"), sb],
+            "S3")
+        passed += c13
+
         # ⚠️ 用例总数从用例本身派生，别写魔数：原先写死 `6`，加用例时必须同步改两处
         #    （`passed == 6` 与 `6 - passed`），漏改一处就会出现「明明全过却判负」。
-        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12))
+        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13))
         print("\nTOTAL: %d discriminating, %d not" % (passed, total - passed))
         return 0 if passed == total else 1
     finally:
