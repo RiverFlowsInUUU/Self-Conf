@@ -5,7 +5,7 @@
 //  作用
 //    对任意 mihomo 订阅配置做整体覆写，使其与本仓库 profiles/lazy.yaml 一致：
 //      · 3 个策略组（Proxy / AI / AD）
-//      · 9 份规则集（5 份 MRS + 4 份 yaml）+ 12 条规则
+//      · 10 份规则集（5 份 MRS + 5 份 yaml）+ 13 条规则
 //        2026-11-22：移除 AWAvenue-Ads（一份 MRS 规则集及其分流规则，已并入 RFU-Ads 94%）。
 //      · DNS 双层广告拦截（fake-ip-filter + nameserver-policy rcode://success）
 //      · 订阅内的节点直接成为组内成员 —— 不再需要 Airport 订阅槽位
@@ -157,6 +157,14 @@ function main(config) {
     path: "./rule_provider/RFU-AI.yaml",
     interval: 86400,
   };
+  rp["Claude-Anthropic"] = {
+    type: "http",
+    behavior: "classical",
+    format: "yaml",
+    url: "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml",
+    path: "./rule_provider/Claude-Anthropic.yaml",
+    interval: 86400,
+  };
   rp["apple-system"] = {
     type: "http",
     behavior: "classical",
@@ -166,7 +174,7 @@ function main(config) {
     interval: 86400,
   };
 
-  // ── 3. 分流规则（12 条）────────────────────────────────────────────────
+  // ── 3. 分流规则（13 条）────────────────────────────────────────────────
   // 次序与 profiles/lazy.yaml 逐位一致：
   //   ① 白名单  ② 广告拦截  ③ 内网 ×2  ④ Apple 系统服务
   //   ⑤ AI 分流 ×2  ⑥ 国内域名 + 国内 IP  ⑦ 兜底
@@ -185,6 +193,7 @@ function main(config) {
     // ⑤ AI 分流：通用 AI 类目兜底在前，伴生域/宽后缀随后整域收编
     "RULE-SET,category-ai-chat-!cn,AI",
     "RULE-SET,RFU-AI,AI",
+    "RULE-SET,Claude-Anthropic,AI",
     // ⑤b Google Play 下载 CDN / GMS 网关 —— 补国内直连集的反向误杀（2026-10-10 实测）
     //     Android 上 Play 无法更新/下载，根因是这两个域名被 `cn` 规则集接成 DIRECT
     //     （不是被下面那条 geoip-cn 抓走：它带 no-resolve，在 fake-ip 下已不再匹配域名）：

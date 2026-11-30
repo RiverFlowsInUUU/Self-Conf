@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.6
+#! version=lazy_v1.0.7
 # ============================================================================
 # lazy · 懒人版
 #
@@ -223,6 +223,12 @@ rules:
 - rule_set:
     name: RFU-AI
     match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/surge-ai.list
+    policy: AI
+    update_interval: 604800
+# Claude/Anthropic 专属包（RFU-Rules 托管；含 IP/ASN/PROCESS + 第三方依赖）
+- rule_set:
+    name: Claude-Anthropic
+    match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: AI
     update_interval: 604800
 # ⑤b Google Play 下载 CDN / GMS 网关 —— 补国内直连集的反向误杀（2026-10-10 实测）

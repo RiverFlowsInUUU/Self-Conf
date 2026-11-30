@@ -4,7 +4,7 @@
 #
 #  用途
 #    把任意 Stash 订阅改造成本仓「懒人版」结构：
-#      · 3 个策略组（Proxy / AI / AD）· 9 份规则集 · 12 条规则（2026-11-22 移除 AWAvenue）
+#      · 3 个策略组（Proxy / AI / AD）· 10 份规则集 · 13 条规则（含 Claude-Anthropic）
 #      一个总出口，只做防泄露 + 广告拦截 + AI 分流，省心优先。
 #
 #    这是 clash/override/clash-lazy.js 的 **Stash 等价物**。
@@ -138,6 +138,12 @@ rule-providers: #!replace
     url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ai.yaml
     path: ./ruleset/RFU-AI.yaml
     interval: 86400
+  Claude-Anthropic:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml
+    path: ./ruleset/Claude-Anthropic.yaml
+    interval: 86400
   apple-system:
     behavior: classical
     format: yaml
@@ -166,6 +172,7 @@ rules: #!replace
   # ⑤ AI 分流：通用 AI 类目兜底在前，伴生域/宽后缀随后整域收编
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
+  - RULE-SET,Claude-Anthropic,AI
   # ⑥ Google Play 下载 CDN / GMS 网关 —— 补国内直连集的反向误杀
   #    Android 上 Play 无法更新/下载，根因是这两个域名被 `cn` 规则集接成 DIRECT：
   #      · `xn--ngstr-lra8j.com` 是 Play 下载 CDN 的 punycode 域（ångströ.com）

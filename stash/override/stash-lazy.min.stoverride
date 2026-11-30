@@ -72,6 +72,12 @@ rule-providers: #!replace
     url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ai.yaml
     path: ./ruleset/RFU-AI.yaml
     interval: 86400
+  Claude-Anthropic:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml
+    path: ./ruleset/Claude-Anthropic.yaml
+    interval: 86400
   apple-system:
     behavior: classical
     format: yaml
@@ -86,6 +92,7 @@ rules: #!replace
   - RULE-SET,private,DIRECT
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
+  - RULE-SET,Claude-Anthropic,AI
   - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,Proxy
   - DOMAIN-SUFFIX,services.googleapis.cn,Proxy
   - RULE-SET,cn,DIRECT

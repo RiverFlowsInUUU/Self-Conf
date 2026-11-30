@@ -123,6 +123,12 @@
       "clash": "AI",
       "stash": "AI"
      },
+     "claude-anthropic": {
+      "clash": "AI",
+      "egern": "AI",
+      "stash": "AI",
+      "surge": "AI"
+     },
      "cn": {
       "clash": "DIRECT",
       "egern": "DIRECT",
@@ -266,6 +272,13 @@
        "target": "AI"
       },
       {
+       "kind": "RULE-SET",
+       "options": [],
+       "source": "Claude-Anthropic",
+       "source_norm": "claude-anthropic",
+       "target": "AI"
+      },
+      {
        "kind": "DOMAIN-SUFFIX",
        "options": [],
        "source": "xn--ngstr-lra8j.com",
@@ -384,6 +397,13 @@
        "target": "AI"
       },
       {
+       "kind": "rule_set",
+       "options": [],
+       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list",
+       "source_norm": "claude-anthropic",
+       "target": "AI"
+      },
+      {
        "kind": "domain_suffix",
        "options": [],
        "source": "xn--ngstr-lra8j.com",
@@ -494,6 +514,13 @@
        "options": [],
        "source": "RFU-AI",
        "source_norm": "rfu-ai",
+       "target": "AI"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [],
+       "source": "Claude-Anthropic",
+       "source_norm": "claude-anthropic",
        "target": "AI"
       },
       {
@@ -621,6 +648,15 @@
        ],
        "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/surge-ai.list",
        "source_norm": "rfu-ai",
+       "target": "AI"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [
+        "update-interval=604800"
+       ],
+       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list",
+       "source_norm": "claude-anthropic",
        "target": "AI"
       },
       {

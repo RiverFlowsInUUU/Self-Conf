@@ -68,7 +68,7 @@ BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GL
 #    而 mihomo 覆写脚本做不到分档、只有 22 组。两者差的就是那 3 个倍率子组。
 FILES = {
     "stash/override/stash-routing.stoverride": (25, 24, 26),
-    "stash/override/stash-lazy.stoverride": (3, 9, 12),
+    "stash/override/stash-lazy.stoverride": (3, 10, 13),
 }
 
 

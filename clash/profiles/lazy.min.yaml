@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.6
+#! version=lazy_v1.0.7
 ipv6: false
 proxy-providers:
   Airport:
@@ -90,6 +90,13 @@ rule-providers:
     url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ai.yaml
     path: ./rule_provider/RFU-AI.yaml
     interval: 86400
+  Claude-Anthropic:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml
+    path: ./rule_provider/Claude-Anthropic.yaml
+    interval: 86400
   apple-system:
     type: http
     behavior: classical
@@ -105,6 +112,7 @@ rules:
   - RULE-SET,private,DIRECT
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
+  - RULE-SET,Claude-Anthropic,AI
   - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,Proxy
   - DOMAIN-SUFFIX,services.googleapis.cn,Proxy
   - RULE-SET,cn,DIRECT

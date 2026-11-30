@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.6
+#! version=lazy_v1.0.7
 ipv6: false
 vif_only: true
 hijack_dns:
@@ -100,6 +100,11 @@ rules:
 - rule_set:
     name: RFU-AI
     match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/surge-ai.list
+    policy: AI
+    update_interval: 604800
+- rule_set:
+    name: Claude-Anthropic
+    match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: AI
     update_interval: 604800
 - domain_suffix:
