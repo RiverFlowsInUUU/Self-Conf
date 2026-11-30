@@ -651,7 +651,7 @@ AD      = select, REJECT, icon-url=…/AdBlock.png
 | ② 应用（11 组） | `ChatGPT` / `Gemini` / `Claude` / `AI` / `Google` / `YouTube` / `YouTube Music` / `Telegram` / `Spotify` / `Twitter` / `Microsoft` | `select` | 都带 `include-other-group="Proxy"` —— 复制 `Proxy` 的**已解析成员**；首项各不相同：`ChatGPT` / `Gemini` / `Spotify` / `YouTube Music` → **`United States`** · `Claude` `Taiwan` · `Google` `Gemini` · `Microsoft` `DIRECT`（见下方 📌） |
 | ③ 订阅 | `Airport` | `select` | `policy-path` 订阅槽位，`hidden=true` |
 | ③ 开关 | `AD` | `select` | 独立手动开关，**不被规则引用**（见 §13.3） |
-| ④ 地区 | `Hong Kong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Other Regions` | `smart` | `policy-regex-filter` 按节点名筛；另带 `policy-priority` 低倍率优先（0.15） |
+| ④ 地区 | `Hong Kong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Other Regions` | `smart` | `policy-regex-filter` 按节点名筛；另带**有序五档** `policy-priority`（0.01-0.09→0.1 / 0.1-0.4→0.15 / 0.5-0.9→0.5 优待；1.1-10→2 惩罚） |
 | ⑤ 兜底 | ~~`Final`~~ | — | **2026-10-05 删除**：兜底由 `FINAL,Proxy,dns-failed` **直指 `Proxy`**（与懒人版拉平）—— 该组只有一个成员、面板上无从选择 |
 
 > 📌 **`AD` 的位置说明（别被分节编号误导）**：它在 `[Proxy Group]` 里排在 `Airport` 之后、
