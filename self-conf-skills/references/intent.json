@@ -1787,7 +1787,7 @@
       {
        "kind": "rule_set",
        "options": [],
-       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/Self-Conf/main/test-profiles/claude-anthropic.list",
+       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list",
        "source_norm": "claude-anthropic",
        "target": "Claude"
       },
@@ -2594,7 +2594,7 @@
         "update-interval=604800",
         "no-resolve"
        ],
-       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/Self-Conf/main/test-profiles/claude-anthropic.list",
+       "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list",
        "source_norm": "claude-anthropic",
        "target": "Claude"
       },

@@ -294,7 +294,7 @@ rules:
     update_interval: 604800
 - rule_set:
     name: Claude
-    match: https://raw.githubusercontent.com/RiverFlowsInUUU/Self-Conf/main/test-profiles/claude-anthropic.list
+    match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: Claude
     update_interval: 604800
 - rule_set:

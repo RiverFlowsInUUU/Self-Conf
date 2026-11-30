@@ -537,7 +537,7 @@ rules:
     update_interval: 604800
 - rule_set:
     name: Claude
-    match: https://raw.githubusercontent.com/RiverFlowsInUUU/Self-Conf/main/test-profiles/claude-anthropic.list
+    match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: Claude
     update_interval: 604800
 # 通用 AI 兜底集（Repcz · 滚动维护）—— bm7 四条专属集在前已按家分流，这里收其余 AI 类域名。
