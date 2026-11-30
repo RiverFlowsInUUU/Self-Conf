@@ -7,6 +7,12 @@
 > 下文表格与章节里出现的 **272 条**均指迁入前的静态快照，是当时的实测记录与历史分析，
 > 不代表当前条数。维护 AI 域名请去姊妹仓改 `ai_sources/` 后跑 `regen.sh`。
 
+> 🧩 **2026-11-30：新增 Claude/Anthropic 专属包**（provider 名 `Claude-Anthropic`，姊妹仓 RFU-Rules 托管、**月更**）。
+> Surge/Egern 的 routing + lazy 引 `RFU-Rules/main/claude-anthropic.list`；Clash/Stash 的 routing + lazy 引
+> `RFU-Rules/main/claude-anthropic.yaml`（classical，含 IP-CIDR/IP-ASN/PROCESS-NAME，引用规则带 `no-resolve`）。
+> 它**替代了分流版原先的 geosite `anthropic` 浅集**：Claude 全链路（核心域 + 登录/支付/风控/遥测 + IP 段）统一走
+> Claude / AI 出口。下文凡以 `Anthropic.list`+`Claude.list` 两条描述分流版位次者，均为**该包替换前的历史记录**。
+
 
 
 ## 🚀 新增一份规则集：完整步骤（**照这个做**）
