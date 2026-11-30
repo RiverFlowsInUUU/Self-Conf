@@ -82,7 +82,7 @@
 | Surge / Egern | `smart` 组 + `policy-priority`（有序「正则:系数」多档，本仓五档） | `smart` 类型原生支持权重 |
 | mihomo **静态模板** | `url-test` ×3（`Low Mult.` / `Auto` / `High Mult.`） | `url-test` 无权重，用**分档**表达 |
 | mihomo **覆写脚本** | **做不到**（只对内联节点按倍率**排序**） | 生成期看不到 provider 节点名 |
-| Stash | 同静态模板（三档） | Stash 的 `smart` + `policy-priority` **需 5.1+（Beta）**；**5.0 及以下不支持**，故用三档 `filter`（运行时求值，能看到节点名）。待设备升级到 5.1+ 且实测 smart 可用后，可改用具名权重（语法同 Surge 的 `regex:coeff`）。 |
+| Stash | 同静态模板（三档） | Stash 的 `smart` + `policy-priority` **仅 5.1+ Beta（TestFlight）**；**App Store 正式稳定版仍 5.0，尚不支持**，故用三档 `filter`（运行时求值，能看到节点名）。待稳定版升到 5.1+ 且真机实测 smart 可用后，再改用具名权重（语法同 Surge 的 `regex:coeff`）。 |
 
 ⇒ 「为什么脚本做不到」的完整推导见 [`profiles/clash.md`](./profiles/clash.md) §7.2。
 
