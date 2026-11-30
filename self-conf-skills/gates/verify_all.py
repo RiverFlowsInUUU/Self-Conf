@@ -588,6 +588,9 @@ def build_gates():
     # 规范化视图）。它由 build_ir.py 从现役配置抽出 —— 改了配置就必须重跑，否则 IR 会
     # 骗后来的 AI。本闸门重算一遍并与落盘的 intent.json 对账，不一致则判负。
     add('路由意图 IR 新鲜', [PY, 'self-conf-skills/run/build_ir.py', '--check'])
+    # OpenClash 专用 YAML 与 mihomo profile 的同步：改了 mihomo 分流/懒人 profile 却忘同步
+    # openclash/*.yaml（规则集/规则/DNS/provider 漂移，或自动组没换成 smart+权重）会判负。
+    add('OpenClash YAML 同步', [PY, 'self-conf-skills/gates/check_openclash_sync.py'])
 
     # ── 1b. 「靠人话/靠自觉」缺口的补位（2026-10-10）─────────────────────
     # 这三道补的都是「文档里写清了规矩、但没有机器守」的格子 —— 项目自己的
