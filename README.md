@@ -19,7 +19,7 @@
 
 > 🤖 **AI agent 请从这里开始** → [`AGENTS.md`](AGENTS.md)：动手顺序，与各侧判据。
 
-一份配置，三款内核。Surge、Egern、mihomo（Clash Meta），外加 **Stash 覆写**。
+一份配置，多端可用。Surge、Egern、mihomo（Clash Meta）、OpenClash（Smart 内核），外加 **Stash 覆写**。
 
 换客户端，不必重学。**组结构一致。规则次序一致。防泄露底线，一致。**
 不同的只是语法 —— 那是我们的事，不是你的事。
@@ -56,7 +56,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 | 🛑 `AD` | ✅ | ✅ |
 | 🇭🇰 `Hong Kong` · 🇨🇳 `Taiwan` · 🇯🇵 `Japan`<br>🇸🇬 `Singapore` · 🇺🇸 `United States`<br>🇦🇶 `Other Regions` | - | ✅ |
 
-分流版组数：**Surge / Egern 23 组 · 24 条规则**。**mihomo 25 组 · 26 条规则**。
+分流版组数：**Surge / Egern 23 组 · 24 条规则**。**mihomo 25 组 · 26 条规则**。**OpenClash 22 组**（真 smart 带权重）。
 
 ## 🌐 隐私至上 · 无 DNS 泄露
 

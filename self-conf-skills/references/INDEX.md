@@ -42,6 +42,7 @@ grep -n "include-all" self-conf-skills/references/profiles/clash.md
 | 改 Surge 的键/组/规则 | `profiles/surge.md` | `make_min.py --apply` | 结构 · DNS · 分流覆盖 |
 | 改 Egern 的段 | `profiles/egern.md` | `make_min.py --apply` | 结构 · DNS · 分流覆盖 |
 | 改 mihomo 的组/规则/DNS | `profiles/clash.md`（本侧判据清单在 §18.4） | `build_profiles.py` | 脚本↔静态对拍 · 头注数字 |
+| 改 OpenClash 专用 YAML | `profiles/clash.md`（语义同 mihomo，仅自动组=smart+权重） | `build_openclash.py` | OpenClash YAML 同步 |
 | 改 Stash 覆写 | `profiles/stash.md` | 三条 Stash 判据 | 结构与引用 · DNS 可达 · 四侧对拍 |
 | 改自托管规则集内容 | `rulesets.md` | `build_rules.py` | 生成物新鲜度 · 裸 IP |
 | 排查 DNS 泄露 | `dns.md` | 各内核 DNS 审计器 | 14 项分级判据 |

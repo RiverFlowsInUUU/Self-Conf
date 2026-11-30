@@ -24,6 +24,7 @@ python self-conf-skills/run/repo_state.py     # 一屏现状：版本 / Release 
 | Surge | `surge/profiles/*.conf` | [`profiles/surge.md`](./self-conf-skills/references/profiles/surge.md) |
 | Egern | `egern/profiles/*.yaml` | [`profiles/egern.md`](./self-conf-skills/references/profiles/egern.md) |
 | mihomo | `clash/override/clash-*.js` ⚠️ 生成物源头 | [`profiles/clash.md`](./self-conf-skills/references/profiles/clash.md) |
+| OpenClash | `openclash/*.yaml`（由 `build_openclash.py` 从 `clash/profiles` 生成，⚠️ 别手改） | 见 [`DIFFERENCES.md`](./self-conf-skills/references/DIFFERENCES.md) 的 OpenClash 段 |
 | Stash | `stash/override/stash-*.stoverride` | [`profiles/stash.md`](./self-conf-skills/references/profiles/stash.md) |
 | 规则集 | `rules/*.list`（`.yaml` 是生成的） | [`rulesets.md`](./self-conf-skills/references/rulesets.md) |
 | 四侧对齐 / 差异 | **先读差异再动手** | [`DIFFERENCES.md`](./self-conf-skills/references/DIFFERENCES.md) |

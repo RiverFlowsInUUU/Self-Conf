@@ -73,6 +73,8 @@ def _build_sandbox(dst):
         "clash/profiles/routing.yaml",
         "clash/profiles/lazy.min.yaml",
         "clash/profiles/routing.min.yaml",
+        "openclash/lazy.yaml",
+        "openclash/routing.yaml",
         "clash/override/clash-routing.js",
         "clash/override/clash-lazy.js",
         # ⚠️ 2026-10-11：check_min_pair 的对拍面扩到了覆写脚本 4 对 ⇒ 沙箱必须带上，
@@ -184,6 +186,9 @@ def main():
             # 2026-11-30 新增：五档权重闸门（多档有序一致性）
             ("check_priority_weight",
              [PY, os.path.join(GATES, "check_priority_weight.py"), sb]),
+            # 2026-11-30：OpenClash YAML ↔ mihomo profile 同步闸门
+            ("check_openclash_sync",
+             [PY, os.path.join(GATES, "check_openclash_sync.py"), sb]),
         ]
         for nm, argv in baselines:
             rc, out = _run(argv)
@@ -375,9 +380,21 @@ def main():
             "S3")
         passed += c13
 
+        # 14 · OpenClash 同步：改 openclash/routing.yaml 的一条规则（与 mihomo profile 漂移）
+        #     ⚠️ 守「改了 mihomo 却忘同步 openclash」的静默漂移；判据在 check_openclash_sync。
+        c14 = _case(
+            "OpenClash 同步·改规则",
+            lambda: _mutate(
+                os.path.join(sb, "openclash", "routing.yaml"),
+                "MATCH,Proxy",
+                "MATCH,DIRECT"),
+            [PY, os.path.join(GATES, "check_openclash_sync.py"), sb],
+            "O2/3/4/5")
+        passed += c14
+
         # ⚠️ 用例总数从用例本身派生，别写魔数：原先写死 `6`，加用例时必须同步改两处
         #    （`passed == 6` 与 `6 - passed`），漏改一处就会出现「明明全过却判负」。
-        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13))
+        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13, c14))
         print("\nTOTAL: %d discriminating, %d not" % (passed, total - passed))
         return 0 if passed == total else 1
     finally:

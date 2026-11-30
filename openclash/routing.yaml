@@ -1,17 +1,11 @@
 # ============================================================================
-#  routing · OpenClash 专用（分流版，真 smart + 权重）
+#  OpenClash 专用 · routing 版（真 smart + 权重）—— 由 run/build_openclash.py 生成，勿手改
 # ============================================================================
-#  本文件 = 本仓 mihomo 分流版(profiles/routing.yaml) 的 OpenClash 版本。
-#  与 mihomo 的差异只有策略组：
-#    · 删除 Low Mult. / Auto / High Mult. 三个按倍率分档的 url-test 子组；
-#    · Smart 及全部地区组改为 type: smart + policy-priority（真 smart 带权重）。
-#  规则集 / 规则 / DNS / proxy-providers 与 mihomo 分流版一致。
-#
-#  ⚠️ 导入前改一处：proxy-providers.Airport.url 换成你的订阅地址。
-#  ⚠️ 需 OpenClash 使用支持 smart 的「Smart 内核」(CORE_TYPE = Smart)。
-#  ⚠️ 权重方向：本仓按 OpenClash Smart 内核语义写（>1 升权、<1 降权，与 Surge 相反）；
-#     系数为示意值，需真机标定。若你的内核是 Surge 同向，把 policy-priority 系数整体取反。
-# 🔒 IPv6 显式关闭（ipv6: false + dns.ipv6: false）。
+#  本文件 = clash/profiles/routing.yaml 的 OpenClash 版：结构/规则集/规则/DNS/provider 与
+#  mihomo 一致，仅把自动组换成 type: smart + policy-priority，并删除 Low/Auto/High Mult.。
+#  ⚠️ 导入前改 proxy-providers.Airport.url 为你的订阅；OpenClash 内核选 Smart。
+#  ⚠️ policy-priority 方向与 Surge 相反（>1 升权、<1 降权）；系数为示意值，需真机标定。
+#  ⚠️ 已刻意不用 lookbehind/lookahead —— 任何正则引擎都能正确匹配。
 # ============================================================================
 
 ipv6: false
@@ -26,177 +20,178 @@ proxy-providers:
       url: https://www.gstatic.com/generate_204
       interval: 300
 proxy-groups:
-  - name: Proxy
-    type: select
-    proxies:
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-      - Other Regions
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Proxy.png
-  - name: Smart
-    type: smart
-    include-all: true
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Auto.png
-  - name: ChatGPT
-    type: select
-    proxies:
-      - United States
-      - Taiwan
-      - Japan
-      - Singapore
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/openai.png
-  - name: Gemini
-    type: select
-    proxies:
-      - United States
-      - Taiwan
-      - Japan
-      - Singapore
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/gemini-color.png
-  - name: Claude
-    type: select
-    proxies:
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
-  - name: AI
-    type: select
-    proxies:
-      - Smart
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/grok.png
-  - name: YouTube
-    type: select
-    proxies:
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/YouTube.png
-  - name: Emby
-    type: select
-    proxies:
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Emby.png
-  - name: Google
-    type: select
-    proxies:
-      - Gemini
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Google.png
-  - name: Telegram
-    type: select
-    proxies:
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Telegram.png
-  - name: YouTube Music
-    type: select
-    proxies:
-      - United States
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/YouTubeMusic.png
-  - name: Spotify
-    type: select
-    proxies:
-      - United States
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Spotify.png
-  - name: Twitter
-    type: select
-    proxies:
-      - Smart
-      - Hong Kong
-      - Taiwan
-      - Japan
-      - Singapore
-      - United States
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Twitter.png
-  - name: Microsoft
-    type: select
-    proxies:
-      - DIRECT
-      - Proxy
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Microsoft.png
-  - name: Apple Update
-    type: select
-    proxies:
-      - DIRECT
-      - REJECT
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Apple.png
-  - name: AD
-    type: select
-    proxies:
-      - REJECT
-      - DIRECT
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/AdBlock.png
-  - name: Hong Kong
-    type: smart
-    filter: '(?i)(?=.*(香港|港|HK|Hong))^((?!(台|日|韩|新|美)).)*$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/HongKong.png
-    include-all: true
-  - name: Taiwan
-    type: smart
-    filter: '(?i)(?=.*(台湾|台|TW|Taiwan|Tai|TPE|Taipei))^((?!(港|韩|新|美|日)).)*$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Taiwan.png
-    include-all: true
-  - name: Japan
-    type: smart
-    filter: '(?i)(?=.*(日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))^((?!(港|台|韩|新|美)).)*$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Japan.png
-    include-all: true
-  - name: Singapore
-    type: smart
-    filter: '(?i)(?=.*(新加坡|坡|狮城|SG|SGP|SIN|Singapore))^((?!(台|日|韩|深|美)).)*$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Singapore.png
-    include-all: true
-  - name: United States
-    type: smart
-    filter: '(?i)(?=.*(美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))^((?!(港|台|韩|新|日)).)*$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/UnitedStates.png
-    include-all: true
-  - name: Other Regions
-    type: smart
-    filter: '(?i)^(?!(.*(香港|港|HK|Hong|台湾|台|TW|Taiwan|Tai|TPE|Taipei|日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA|新加坡|坡|狮城|SG|Singapore|SIN|SGP|美国|美|US|United|States|America|USA|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP)))(?!(.*(剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|倍率|测试|有效|禁止|邮箱|客服|地址|网站|群组))).+$'
-    policy-priority: '(?<![\d.])0\.0[1-9]:2.0;(?<![\d.])0\.[1-4]:1.5;(?<![\d.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):0.3;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3'
-    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/WorldMap.png
+- name: Proxy
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  - Other Regions
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Proxy.png
+- name: Smart
+  type: smart
+  include-all: true
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Auto.png
+- name: ChatGPT
+  type: select
+  proxies:
+  - United States
+  - Taiwan
+  - Japan
+  - Singapore
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/openai.png
+- name: Gemini
+  type: select
+  proxies:
+  - United States
+  - Taiwan
+  - Japan
+  - Singapore
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/gemini-color.png
+- name: Claude
+  type: select
+  proxies:
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+- name: AI
+  type: select
+  proxies:
+  - Smart
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/grok.png
+- name: YouTube
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/YouTube.png
+- name: Emby
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Emby.png
+- name: Google
+  type: select
+  proxies:
+  - Gemini
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Google.png
+- name: Telegram
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Telegram.png
+- name: YouTube Music
+  type: select
+  proxies:
+  - United States
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/YouTubeMusic.png
+- name: Spotify
+  type: select
+  proxies:
+  - United States
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Spotify.png
+- name: Twitter
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Twitter.png
+- name: Microsoft
+  type: select
+  proxies:
+  - DIRECT
+  - Proxy
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Microsoft.png
+- name: Apple Update
+  type: select
+  proxies:
+  - DIRECT
+  - REJECT
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Apple.png
+- name: AD
+  type: select
+  proxies:
+  - REJECT
+  - DIRECT
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/AdBlock.png
+- name: Hong Kong
+  type: smart
+  include-all: true
+  filter: (?i)(?=.*(香港|港|HK|Hong))^((?!(台|日|韩|新|美)).)*$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/HongKong.png
+- name: Taiwan
+  type: smart
+  include-all: true
+  filter: (?i)(?=.*(台湾|台|TW|Taiwan|Tai|TPE|Taipei))^((?!(港|韩|新|美|日)).)*$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Taiwan.png
+- name: Japan
+  type: smart
+  include-all: true
+  filter: (?i)(?=.*(日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))^((?!(港|台|韩|新|美)).)*$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Japan.png
+- name: Singapore
+  type: smart
+  include-all: true
+  filter: (?i)(?=.*(新加坡|坡|狮城|SG|SGP|SIN|Singapore))^((?!(台|日|韩|深|美)).)*$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Singapore.png
+- name: United States
+  type: smart
+  include-all: true
+  filter: (?i)(?=.*(美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))^((?!(港|台|韩|新|日)).)*$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/UnitedStates.png
+- name: Other Regions
+  type: smart
+  include-all: true
+  filter: (?i)^(?!(.*(香港|港|HK|Hong|台湾|台|TW|Taiwan|Tai|TPE|Taipei|日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA|新加坡|坡|狮城|SG|Singapore|SIN|SGP|美国|美|US|United|States|America|USA|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP)))(?!(.*(剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|倍率|测试|有效|禁止|邮箱|客服|地址|网站|群组))).+$
+  policy-priority: (?:^|[^0-9.])0\.0[1-9]:2.0;(?:^|[^0-9.])0\.[1-4]:1.5;(?:^|[^0-9.])0\.[5-9]:1.1;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?:[^0-9]|$):0.3;(?:^|[^0-9.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):0.3
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/WorldMap.png
 rule-providers:
   apple-update:
     type: http
@@ -367,32 +362,32 @@ rule-providers:
     path: ./rule_provider/apple_system.yaml
     interval: 86400
 rules:
-  - RULE-SET,RFU-Direct,DIRECT
-  - RULE-SET,RFU-Ads,AD
-  - RULE-SET,apple-update,Apple Update
-  - RULE-SET,apple-system,DIRECT
-  - RULE-SET,geoip-private,DIRECT,no-resolve
-  - RULE-SET,private,DIRECT
-  - RULE-SET,openai,ChatGPT
-  - RULE-SET,google-gemini,Gemini
-  - RULE-SET,Claude-Anthropic,Claude,no-resolve
-  - RULE-SET,category-ai-chat-!cn,AI
-  - RULE-SET,RFU-AI,AI
-  - DOMAIN-SUFFIX,music.youtube.com,YouTube Music
-  - RULE-SET,github,Proxy
-  - RULE-SET,youtube,YouTube
-  - RULE-SET,emby,Emby
-  - RULE-SET,google,Google
-  - RULE-SET,spotify,Spotify
-  - RULE-SET,twitter,Twitter
-  - RULE-SET,microsoft,Microsoft
-  - RULE-SET,apple-cn,DIRECT
-  - RULE-SET,telegram,Telegram
-  - RULE-SET,geoip-google,Google,no-resolve
-  - RULE-SET,geoip-telegram,Telegram,no-resolve
-  - RULE-SET,cn,DIRECT
-  - RULE-SET,geoip-cn,DIRECT,no-resolve
-  - MATCH,Proxy
+- RULE-SET,RFU-Direct,DIRECT
+- RULE-SET,RFU-Ads,AD
+- RULE-SET,apple-update,Apple Update
+- RULE-SET,apple-system,DIRECT
+- RULE-SET,geoip-private,DIRECT,no-resolve
+- RULE-SET,private,DIRECT
+- RULE-SET,openai,ChatGPT
+- RULE-SET,google-gemini,Gemini
+- RULE-SET,Claude-Anthropic,Claude,no-resolve
+- RULE-SET,category-ai-chat-!cn,AI
+- RULE-SET,RFU-AI,AI
+- DOMAIN-SUFFIX,music.youtube.com,YouTube Music
+- RULE-SET,github,Proxy
+- RULE-SET,youtube,YouTube
+- RULE-SET,emby,Emby
+- RULE-SET,google,Google
+- RULE-SET,spotify,Spotify
+- RULE-SET,twitter,Twitter
+- RULE-SET,microsoft,Microsoft
+- RULE-SET,apple-cn,DIRECT
+- RULE-SET,telegram,Telegram
+- RULE-SET,geoip-google,Google,no-resolve
+- RULE-SET,geoip-telegram,Telegram,no-resolve
+- RULE-SET,cn,DIRECT
+- RULE-SET,geoip-cn,DIRECT,no-resolve
+- MATCH,Proxy
 dns:
   enable: true
   ipv6: false
@@ -403,45 +398,45 @@ dns:
   use-system-hosts: false
   prefer-h3: false
   default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
+  - 223.5.5.5
+  - 119.29.29.29
   direct-nameserver:
-    - https://doh.18bit.cn/dns-query
-    - https://dns.alidns.com/dns-query
+  - https://doh.18bit.cn/dns-query
+  - https://dns.alidns.com/dns-query
   proxy-server-nameserver:
-    - https://doh.18bit.cn/dns-query
-    - https://dns.alidns.com/dns-query
+  - https://doh.18bit.cn/dns-query
+  - https://dns.alidns.com/dns-query
   nameserver:
-    - https://1.1.1.1/dns-query
-    - https://8.8.8.8/dns-query
+  - https://1.1.1.1/dns-query
+  - https://8.8.8.8/dns-query
   fallback:
-    - https://1.1.1.1/dns-query
-    - https://8.8.8.8/dns-query
+  - https://1.1.1.1/dns-query
+  - https://8.8.8.8/dns-query
   fallback-filter:
     geoip: true
   nameserver-policy:
     rule-set:RFU-Ads: rcode://success
     rule-set:private:
-      - https://doh.18bit.cn/dns-query
-      - https://dns.alidns.com/dns-query
+    - https://doh.18bit.cn/dns-query
+    - https://dns.alidns.com/dns-query
     rule-set:cn:
-      - https://doh.18bit.cn/dns-query
-      - https://dns.alidns.com/dns-query
+    - https://doh.18bit.cn/dns-query
+    - https://dns.alidns.com/dns-query
   fake-ip-filter:
-    - '*.lan'
-    - '*.local'
-    - '*.localdomain'
-    - '*.home.arpa'
-    - +.msftconnecttest.com
-    - +.msftncsi.com
-    - localhost.ptlogin2.qq.com
-    - +.srv.nintendo.net
-    - +.stun.playstation.net
-    - +.xboxlive.com
-    - 'stun.*'
-    - 'time.*.com'
-    - 'ntp.*.com'
-    - +.pool.ntp.org
-    - +.market.xiaomi.com
-    - rule-set:RFU-Ads
+  - '*.lan'
+  - '*.local'
+  - '*.localdomain'
+  - '*.home.arpa'
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  - localhost.ptlogin2.qq.com
+  - +.srv.nintendo.net
+  - +.stun.playstation.net
+  - +.xboxlive.com
+  - stun.*
+  - time.*.com
+  - ntp.*.com
+  - +.pool.ntp.org
+  - +.market.xiaomi.com
+  - rule-set:RFU-Ads
 proxies: []
