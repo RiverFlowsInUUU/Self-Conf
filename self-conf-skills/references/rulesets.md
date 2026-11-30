@@ -437,7 +437,7 @@ mihomo 分流版的实际顺序（`rules` 段解析结果）：
 | 订阅源 | `Airport = select, policy-path=…`，`hidden=true` | `Airport` 为 `external`，`urls` + `interval` + `hidden` | 静态 `routing.yaml` **已声明** `proxy-providers.Airport`（2026-10-07 起）；覆写脚本保留输入订阅的 `proxies` / `proxy-providers` | `policy-path`、`external.urls`、`proxy-providers/use/include-all*` 不是同一种对象，不能互抄 |
 | 组展开 / 节点入组 | `include-other-group="X"`；显式成员不受 `policy-regex-filter` 影响 | `policies: [X]` + `flatten: true`；地区组再用 `filter` | 没有 `flatten`；用 `use`、`include-all`、`include-all-proxies` 或把组名写进 `proxies` | `flatten: true` 是 Egern 特有；mihomo 的 `include-all-proxies` 只收内联节点，`include-all` 才连 provider 一起收 |
 | 组内筛选 | `policy-regex-filter` | `filter` | `filter` + `exclude-filter` | 三侧当前地区正则并不相同；只能移植“按地区筛”的意图，不能假定逐字等价 |
-| 倍率 / 权重 | `policy-priority="正则:0.15"`，Smart 与 6 个地区组都有 | `priorities: {正则: 0.15}`，Smart 与 6 个地区组都有 | **无权重键**；只能用 `fallback` + `filter` / 节点排序模拟 | 0.15 在 Surge/Egern 是软权重；mihomo 的分档回落不是同一算法 |
+| 倍率 / 权重 | `policy-priority="正则:系数;…（有序多档）"`，Smart 与 6 个地区组都有 | `priorities: {正则: 系数, …（有序多档）}`，Smart 与 6 个地区组都有 | **无权重键**；只能用 `fallback` + `filter` / 节点排序模拟 | 有序多档权重在 Surge/Egern 是软权重；mihomo 的分档回落不是同一算法 |
 | 规则顺序 | 26 条，first-match-wins | 26 条，与 Surge 逐位同义 | 27 条，保留“白名单 → 广告 → 系统/内网 → AI/应用 → 国内 → IP → 兜底”的骨架，但不是逐位同构 | mihomo 多 `geoip-google` / `geoip-telegram`，少独立 `Claude.list`，且 Telegram 位置不同，见 §3 |
 | 远程规则集 | URL 直接写在 `RULE-SET,<URL>,<策略>` | URL 写在 `rule_set.match` | 先在 `rule-providers` 声明名字、`format`、`behavior`、`path`、`interval`，规则再按名字引用 | 把 `.list` URL 直接塞进 mihomo 的 `RULE-SET` 名字位是错的 |
 | 规则集格式 | Surge `.list` / `.txt`，另有内置 `LAN` / `SYSTEM` | 可直接消费 Surge `.list` / `.txt` | 当前 25 份中：20 份 `.mrs`（16 个 `domain` + 4 个 `ipcidr`），5 份 `yaml` + `classical` | mihomo 的 `format` 与 `behavior` 必须和文件内容成对 |
@@ -480,8 +480,8 @@ Apple Update · AD · Hong Kong · Taiwan · Japan · Singapore · United States
 
 #### 2.1 Smart 与倍率不是同一个实现
 
-- **Surge**：`smart` 直接展开 `Airport`，用 `policy-priority` 给低倍率节点乘 0.15。
-- **Egern**：`smart` + `policies: [Airport]` + `flatten: true`，用 `priorities` 表达同一个 0.15 权重。
+- **Surge**：`smart` 直接展开 `Airport`，用 `policy-priority` 按**五档有序**乘系数（低倍率优待、高倍率惩罚）。
+- **Egern**：`smart` + `policies: [Airport]` + `flatten: true`，用 `priorities` 表达**同一套五档权重（有序）**。
 - **mihomo**：没有权重机制。静态文件声明 `Low Mult.` / `Auto` / `High Mult.` 三个
   `url-test` 组，以 `filter` 分档，再由 `fallback` 按档回落；覆写脚本则在执行时用
   `sortedByRate` 排可见的内联节点，`Smart` 仍是 `fallback`。
@@ -561,7 +561,7 @@ mihomo 的实际值应以本页和 [`profiles/<kern>.md`](./profiles/clash.md) �
 |:-------------|:---------|:---------|:---------|
 | Surge 侧广告拦截 | 把 `extended-matching` 原样搬到 Egern / mihomo，或只把规则改成 `AD` | 两侧没有同名参数；mihomo 在 fake-IP 路径下甚至可能先返回假 IP，DNS 拒答根本走不到 | Egern 写 `dns.forward.value: reject`；mihomo 同时写 `nameserver-policy: rcode://success` 与同集 `fake-ip-filter`，规则层再指 `AD` |
 | Egern 节点展开 | 把 `flatten: true` 搬到 mihomo | mihomo 无对应键；不会得到“展开 provider 节点”的效果 | 静态配置按来源选 `use` / `include-all` / `include-all-proxies`；覆写脚本先判断输入有没有 provider |
-| 倍率偏好 | 把 Surge `policy-priority` 或 Egern `priorities` 政名后塞给 mihomo | mihomo 不支持节点权重；未知键不能产生 0.15 软偏好 | 用 `url-test` + `filter` 分档，再由 `fallback` 按档回落；脚本只能对执行时可见节点排序。当前静态接线异常见 §2.1 |
+| 倍率偏好 | 把 Surge `policy-priority` 或 Egern `priorities` 改名后塞给 mihomo | mihomo 不支持节点权重；未知键不能产生低倍率软偏好 | 用 `url-test` + `filter` 分档，再由 `fallback` 按档回落；脚本只能对执行时可见节点排序。当前静态接线异常见 §2.1 |
 | mihomo TUN | 把静态 profile 的 `tun` 段写进 `clash-routing.js` | 覆写脚本会越过客户端的 TUN 管理，可能与 Mihomo Party / Clash Verge 设置冲突 | `tun` 只属于 `profiles/*.yaml`；`override/*.js` 不生成它 |
 | 规则集引用 | 把 Surge 的 `RULE-SET,https://…list,...` 原样搬进 mihomo | mihomo 的规则位需要 provider **名字**，不是下载 URL；同时缺 `format/behavior/path` | 先声明 `rule-providers`，再 `RULE-SET,<name>,<policy>` |
 | `no-resolve` | 把 Surge 的规则尾参数改成 Egern `rule_set.no_resolve: true` | Egern 对 `rule_set` 不执行该字段，防解析形同虚设 | Egern 只在 `geoip/ip_cidr/ip_cidr6/asn` 用 `no_resolve`，远程集靠条目级语义；mihomo 的 `ipcidr` provider 引用可带行尾 `no-resolve` |

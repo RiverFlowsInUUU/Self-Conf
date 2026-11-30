@@ -79,7 +79,7 @@
 
 | 侧 | 实现 | 为什么 |
 |:--|:--|:--|
-| Surge / Egern | `smart` 组 + `policy-priority`（正则 : 系数，本仓 `0.15`） | `smart` 类型原生支持权重 |
+| Surge / Egern | `smart` 组 + `policy-priority`（有序「正则:系数」多档，本仓五档） | `smart` 类型原生支持权重 |
 | mihomo **静态模板** | `url-test` ×3（`Low Mult.` / `Auto` / `High Mult.`） | `url-test` 无权重，用**分档**表达 |
 | mihomo **覆写脚本** | **做不到**（只对内联节点按倍率**排序**） | 生成期看不到 provider 节点名 |
 | Stash | 同静态模板（三档） | `filter` 是**运行时**求值，能看到节点名 |
