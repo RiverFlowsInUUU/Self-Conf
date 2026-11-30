@@ -19,7 +19,7 @@
 
 > 🤖 **AI agent 请从这里开始** → [`AGENTS.md`](AGENTS.md)：动手顺序，与各侧判据。
 
-一份配置，多端可用。Surge、Egern、mihomo（Clash Meta）、OpenClash（Smart 内核），外加 **Stash 覆写**。
+一份配置，三款内核。Surge、Egern、mihomo（Clash Meta，含 **OpenClash** 的 Smart 内核版），外加 **Stash 覆写**。
 
 换客户端，不必重学。**组结构一致。规则次序一致。防泄露底线，一致。**
 不同的只是语法 —— 那是我们的事，不是你的事。
