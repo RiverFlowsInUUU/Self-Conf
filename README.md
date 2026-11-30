@@ -102,7 +102,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 操作手册。逐键语义。审计判据。发版规矩。
 尽在 [`AGENTS.md`](AGENTS.md)。
 
-> 🧩 OpenClash 用户：直接用 [`openclash/routing.yaml`](openclash/routing.yaml)（分流版，与 mihomo 一致，仅把 Smart/地区组换成**真 `smart` + `policy-priority` 权重**、去掉倍率分档）。需 OpenClash 用 Smart 内核；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
+> 🧩 **OpenClash（Smart 内核）**：直接给现成 mihomo YAML —— 分流版 [`openclash/routing.yaml`](openclash/routing.yaml)、懒人版 [`openclash/lazy.yaml`](openclash/lazy.yaml)。两者与 mihomo 各版一致，仅把自动组换成**真 `smart` + `policy-priority` 权重**（不再用倍率分档）。需内核选 Smart；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
 
 ---
 
