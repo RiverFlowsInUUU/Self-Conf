@@ -169,12 +169,6 @@ rule-providers: #!replace
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.list
     path: ./ruleset/private-domain.list
     interval: 86400
-  anthropic:
-    behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.list
-    path: ./ruleset/anthropic.list
-    interval: 86400
   category-ai-chat-!cn:
     behavior: domain
     format: text
@@ -289,6 +283,12 @@ rule-providers: #!replace
     url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ai.yaml
     path: ./ruleset/RFU-AI.yaml
     interval: 86400
+  Claude-Anthropic:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml
+    path: ./ruleset/Claude-Anthropic.yaml
+    interval: 86400
   apple-system:
     behavior: classical
     format: yaml
@@ -304,7 +304,7 @@ rules: #!replace
   - RULE-SET,private,DIRECT
   - RULE-SET,openai,ChatGPT
   - RULE-SET,google-gemini,Gemini
-  - RULE-SET,anthropic,Claude
+  - RULE-SET,Claude-Anthropic,Claude,no-resolve
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
   - DOMAIN-SUFFIX,music.youtube.com,YouTube Music

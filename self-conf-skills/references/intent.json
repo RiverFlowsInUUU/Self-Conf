@@ -273,7 +273,9 @@
       },
       {
        "kind": "RULE-SET",
-       "options": [],
+       "options": [
+        "no-resolve"
+       ],
        "source": "Claude-Anthropic",
        "source_norm": "claude-anthropic",
        "target": "AI"
@@ -518,7 +520,9 @@
       },
       {
        "kind": "RULE-SET",
-       "options": [],
+       "options": [
+        "no-resolve"
+       ],
        "source": "Claude-Anthropic",
        "source_norm": "claude-anthropic",
        "target": "AI"
@@ -782,15 +786,6 @@
        "egern",
        "surge"
       ],
-      "source": "claude-anthropic"
-     },
-     {
-      "detail": "仅出现在 ['egern', 'surge'] —— 多为内核机制差异（如 mihomo 拆分/内置），AGENTS.md 明示刻意不对齐",
-      "kind": "partial",
-      "present_in": [
-       "egern",
-       "surge"
-      ],
       "source": "youtubemusic"
      },
      {
@@ -873,15 +868,6 @@
        "clash",
        "stash"
       ],
-      "source": "anthropic"
-     },
-     {
-      "detail": "仅出现在 ['clash', 'stash'] —— 多为内核机制差异（如 mihomo 拆分/内置），AGENTS.md 明示刻意不对齐",
-      "kind": "partial",
-      "present_in": [
-       "clash",
-       "stash"
-      ],
       "source": "category-ai-chat-!cn"
      },
      {
@@ -931,10 +917,6 @@
      }
     ],
     "sources": {
-     "anthropic": {
-      "clash": "Claude",
-      "stash": "Claude"
-     },
      "apple": {
       "egern": "DIRECT",
       "surge": "DIRECT"
@@ -957,7 +939,9 @@
       "stash": "AI"
      },
      "claude-anthropic": {
+      "clash": "Claude",
       "egern": "Claude",
+      "stash": "Claude",
       "surge": "Claude"
      },
      "cn": {
@@ -1377,9 +1361,11 @@
       },
       {
        "kind": "RULE-SET",
-       "options": [],
-       "source": "anthropic",
-       "source_norm": "anthropic",
+       "options": [
+        "no-resolve"
+       ],
+       "source": "Claude-Anthropic",
+       "source_norm": "claude-anthropic",
        "target": "Claude"
       },
       {
@@ -2179,9 +2165,11 @@
       },
       {
        "kind": "RULE-SET",
-       "options": [],
-       "source": "anthropic",
-       "source_norm": "anthropic",
+       "options": [
+        "no-resolve"
+       ],
+       "source": "Claude-Anthropic",
+       "source_norm": "claude-anthropic",
        "target": "Claude"
       },
       {

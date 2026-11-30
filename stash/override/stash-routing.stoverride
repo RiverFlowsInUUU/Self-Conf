@@ -307,12 +307,6 @@ rule-providers: #!replace
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.list
     path: ./ruleset/private-domain.list
     interval: 86400
-  anthropic:
-    behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.list
-    path: ./ruleset/anthropic.list
-    interval: 86400
   category-ai-chat-!cn:
     behavior: domain
     format: text
@@ -435,6 +429,12 @@ rule-providers: #!replace
     url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ai.yaml
     path: ./ruleset/RFU-AI.yaml
     interval: 86400
+  Claude-Anthropic:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.yaml
+    path: ./ruleset/Claude-Anthropic.yaml
+    interval: 86400
   apple-system:
     behavior: classical
     format: yaml
@@ -465,7 +465,7 @@ rules: #!replace
   # ⑤ AI 分流：逐应用细分，其后是通用 AI 类目与伴生域兜底
   - RULE-SET,openai,ChatGPT
   - RULE-SET,google-gemini,Gemini
-  - RULE-SET,anthropic,Claude
+  - RULE-SET,Claude-Anthropic,Claude,no-resolve
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
   # ⑥ 应用分流

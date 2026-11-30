@@ -112,7 +112,7 @@ rules:
   - RULE-SET,private,DIRECT
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
-  - RULE-SET,Claude-Anthropic,AI
+  - RULE-SET,Claude-Anthropic,AI,no-resolve
   - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,Proxy
   - DOMAIN-SUFFIX,services.googleapis.cn,Proxy
   - RULE-SET,cn,DIRECT

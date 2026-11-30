@@ -172,7 +172,7 @@ rules: #!replace
   # ⑤ AI 分流：通用 AI 类目兜底在前，伴生域/宽后缀随后整域收编
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
-  - RULE-SET,Claude-Anthropic,AI
+  - RULE-SET,Claude-Anthropic,AI,no-resolve
   # ⑥ Google Play 下载 CDN / GMS 网关 —— 补国内直连集的反向误杀
   #    Android 上 Play 无法更新/下载，根因是这两个域名被 `cn` 规则集接成 DIRECT：
   #      · `xn--ngstr-lra8j.com` 是 Play 下载 CDN 的 punycode 域（ångströ.com）
