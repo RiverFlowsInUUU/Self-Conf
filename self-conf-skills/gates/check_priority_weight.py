@@ -1,57 +1,62 @@
 #!/usr/bin/env python3
-"""闸门：`policy-priority` / `priorities` 权重的存在性与一致性。
+# -*- coding: utf-8 -*-
+"""闸门：`policy-priority` / `priorities` 权重的存在性与一致性（**支持有序多档**）。
 
-为什么需要它
-────────────
-「凡 smart 组都必须带低倍率权重（系数 0.15）、且七个组同值同正则」这条不变量
-在本仓写进了三处**散文**（`ops.md` 「发版规矩」区、`references/profiles/surge.md` 的 §13、
-`references/profiles/egern.md` 的 §3），却**没有任何脚本读 `policy-priority`**。
-
-后果（2026-10-07 实测确认）：删掉任意一个 smart 组的 `policy-priority`，
-13 道闸门**全绿** —— 权重口径静默丢失，低倍率优先这个产品卖点无声失效。
-这正是 `check_structure.py` 诞生时那类「全绿但已损坏」事故的同构案例。
+背景
+────
+「凡 smart 组都必须带低倍率权重、且各 smart 组同值同序」这条不变量，此前只靠散文约束，
+2026-10-07 起由本脚本守护。2026-11-30 起权重从「单档 0.15」升级为**有序多档分号串**
+（例：`r1:0.1;r2:0.15;r3:0.5;r4:2;r5:2`），故把判据从"单 regex:coeff"改为**有序 (regex,coeff) 序列**比较。
 
 断言（分流版两内核）
 ──────────────────
-S1  Surge `smart` 类型的组，必须带 `policy-priority="<regex>:<coefficient>"`。
-S2  Egern `smart` 类型的组，必须带 `priorities: {"<regex>": <coefficient>}`。
-S3  同一内核内，全部 smart 组的**正则字符串**必须逐字相同。
-S4  同一内核内，全部 smart 组的**系数**必须完全相同。
-S5  跨内核：Surge 的正则 ↔ Egern 的正则必须逐字相同（转义形态归一后比较）。
-S6  跨内核：系数必须相同。
-S7  组名集合跨内核必须一致（漏一组 = 该组静默失去权重）。
+S1  Surge `smart` 组的 `policy-priority` 可解析为有序 [(regex,coeff)...]。
+S2  Egern `smart` 组的 `priorities` 可解析为有序 [(regex,coeff)...]。
+S3  同一内核内，全部 smart 组的**有序序列**必须一致（正则归一后）。
+S4  同一内核内，全部 smart 组的**系数序列**必须一致。
+S5  跨内核：Surge 序列 == Egern 序列（正则归一后，含顺序）。
+S6  跨内核：系数序列一致（S5 已隐含，独立再报以定位）。
+S7  组名集合跨内核一致（漏一组 = 该组静默失去权重）。
 
-⚠️ 懒人版**不在判据范围内**：它的 `Proxy` 虽是 `smart` 类型，但**刻意不带权重** ——
-   懒人版只有一个总出口，没有「低倍率优先」这个口径（见 lazy.conf 的 `Proxy` 注释）。
-   本闸门只审分流版；若把懒人版也纳入，会把它判成缺陷。
+语义约定：Surge `r1:0.1;r2:0.15;...` 与 Egern `priorities: {r1:0.1, r2:0.15, ...}` 均为
+**按声明顺序、首次命中生效**，故顺序必须逐位相同。
 
-退出码：0 = 全部成立 · 1 = 有断言不成立 · 2 = 前置环境不达标（文件缺失/解析失败）。
+⚠️ 懒人版**不在判据范围内**：其 `Proxy`（smart）刻意不带权重（单一总出口无低倍率口径）。
+
+退出码：0 = 全部成立 · 1 = 有断言不成立 · 2 = 前置环境不达标（文件缺失/解析失败）
 用法：python self-conf-skills/gates/check_priority_weight.py [仓库根]
 """
-
 import os
 import re
 import sys
 
-# Windows 中文环境的控制台与管道默认 GBK(cp936)：emoji 一 print 就 UnicodeEncodeError、
-# 进程以退出码 1 结束 —— 与"期望判负"的用例撞码会假绿。统一钉成 UTF-8。
 for _stream in (sys.stdout, sys.stderr):
     try:
         _stream.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
+    except (ValueError, OSError):
         pass
 
 import yaml  # CI 已装（ci.yml: pip install pyyaml）
 
-# Surge 侧：`Name = smart, ..., policy-priority="<regex>:<coeff>", ...`
 SURGE_PRIO_RE = re.compile(r'policy-priority="([^"]*)"')
 
 
-def parse_surge(path):
-    """返回 {组名: (regex, coeff) 或 None}，只收录 `smart` 类型的组。
+def _split_spec(spec):
+    """把 `r1:0.1;r2:0.15;...` 切成有序 [(regex, coeff)]；从每段**最后一个**冒号切（正则可能含裸冒号）。"""
+    out = []
+    for seg in spec.split(";"):
+        seg = seg.strip()
+        if not seg:
+            continue
+        regex, sep, coeff = seg.rpartition(":")
+        if not sep:
+            raise ValueError("段缺少 ':' 分隔：%r" % seg)
+        out.append((regex.strip(), coeff.strip()))
+    return out
 
-    None 表示该 smart 组**没写** policy-priority。
-    """
+
+def parse_surge(path):
+    """返回 {组名: [(regex, coeff)] 或 None}，只收录 `smart` 类型的组。"""
     groups = {}
     in_pg = False
     with open(path, encoding="utf-8") as f:
@@ -69,15 +74,12 @@ def parse_surge(path):
             if not m:
                 groups[name.strip()] = None
                 continue
-            spec = m.group(1)
-            # "<regex>:<coeff>" —— 从**最后一个**冒号切，正则里可能有裸冒号
-            regex, _, coeff = spec.rpartition(":")
-            groups[name.strip()] = (regex, coeff)
+            groups[name.strip()] = _split_spec(m.group(1))
     return groups
 
 
 def parse_egern(path):
-    """返回 {组名: (regex, coeff) 或 None}，只收录 `smart` 类型的组。"""
+    """返回 {组名: [(regex, coeff)] 或 None}，只收录 `smart` 类型的组。"""
     groups = {}
     with open(path, encoding="utf-8") as f:
         doc = yaml.safe_load(f)
@@ -90,22 +92,27 @@ def parse_egern(path):
         if not isinstance(pr, dict) or not pr:
             groups[name] = None
             continue
-        # 现役口径是单键映射；多键则按排序拼成可比字符串，仍能对拍一致性
-        if len(pr) != 1:
-            groups[name] = (repr(sorted(pr.items())), "MULTI")
-            continue
-        (regex, coeff), = pr.items()
-        groups[name] = (regex, str(coeff))
+        # dict 保序（PyYAML 3.7+ 保留文档顺序）⇒ 有序 [(regex, coeff_str)]
+        groups[name] = [(k, _coeff_str(v)) for k, v in pr.items()]
     return groups
 
 
-def norm_regex(rx):
-    """把两侧的正则字符串归一成可比形态。
+def _coeff_str(v):
+    if isinstance(v, bool):
+        return str(v).lower()
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
 
-    Surge 里写在双引号内、Egern 写在 YAML 标量里 —— 同一串正则的**反斜杠转义层数**
-    不同（`\\.` vs `\\\\.`）。归一只为比对，不改变各侧存储。
-    """
+
+def norm_regex(rx):
+    """Surge 双引号串与 YAML 标量的反斜杠转义层数不同（`\\.` vs `\\\\.`），归一后比对。"""
     return rx.replace("\\\\", "\\")
+
+
+def _norm_seq(seq):
+    """归一化有序序列：[(norm_regex, coeff_str)]。"""
+    return [(norm_regex(r), c) for r, c in seq]
 
 
 def main():
@@ -142,27 +149,30 @@ def main():
         if val is None:
             bad.append(f"S2 Egern `{name}` 是 smart 组但**未写** priorities")
 
-    have_s = {n: v for n, v in surge.items() if v}
-    have_e = {n: v for n, v in egern.items() if v}
+    have_s = {n: _norm_seq(v) for n, v in surge.items() if v}
+    have_e = {n: _norm_seq(v) for n, v in egern.items() if v}
 
-    # S3 / S4：同内核内一致
-    for tag, have, side in (("S3", have_s, "Surge"), ("S4", have_s, "Surge"),
-                            ("S3", have_e, "Egern"), ("S4", have_e, "Egern")):
-        vals = {v[0 if tag == "S3" else 1] for v in have.values()}
+    # S3 / S4：同内核内有序序列（正则序列 / 系数序列）一致
+    for tag, have, side, idx, label in (
+        ("S3", have_s, "Surge", 0, "正则序列"),
+        ("S4", have_s, "Surge", 1, "系数序列"),
+        ("S3", have_e, "Egern", 0, "正则序列"),
+        ("S4", have_e, "Egern", 1, "系数序列"),
+    ):
+        vals = {tuple(x[idx] for x in v) for v in have.values()}
         if len(vals) > 1:
-            label = "正则" if tag == "S3" else "系数"
             bad.append(f"{tag} {side} 各 smart 组的{label}不一致：{sorted(vals)}")
 
-    # S5 / S6：跨内核一致
+    # S5 / S6：跨内核（含顺序）
     if have_s and have_e:
-        sr = {norm_regex(v[0]) for v in have_s.values()}
-        er = {norm_regex(v[0]) for v in have_e.values()}
-        if sr != er:
-            bad.append(f"S5 跨内核正则不一致：Surge={sorted(sr)} Egern={sorted(er)}")
-        sc = {v[1] for v in have_s.values()}
-        ec = {v[1] for v in have_e.values()}
-        if sc != ec:
-            bad.append(f"S6 跨内核系数不一致：Surge={sorted(sc)} Egern={sorted(ec)}")
+        sseq = {tuple(v) for v in have_s.values()}
+        eseq = {tuple(v) for v in have_e.values()}
+        if sseq != eseq:
+            bad.append(f"S5 跨内核有序序列不一致：Surge={sorted(sseq)} Egern={sorted(eseq)}")
+        sreg = {tuple(x[0] for x in v) for v in have_s.values()}
+        ereg = {tuple(x[0] for x in v) for v in have_e.values()}
+        if sreg != ereg:
+            bad.append(f"S6 跨内核正则序列不一致：Surge={sorted(sreg)} Egern={sorted(ereg)}")
 
     # S7：组名集合一致
     if set(surge) != set(egern):
@@ -178,9 +188,8 @@ def main():
         return 1
 
     spec = next(iter(have_s.values()))
-    print(f"✅ S1–S7 全部成立 —— {n} 个 smart 组均带权重，"
-          f"正则/系数同值同形，跨内核一致")
-    print(f"   正则 {spec[0]}  ·  系数 {spec[1]}")
+    print(f"✅ S1–S7 全部成立 —— {n} 个 smart 组均带权重，有序序列同值同序，跨内核一致")
+    print(f"   档数 {len(spec)}  ·  " + " ; ".join(f"{r}:{c}" for r, c in spec))
     return 0
 
 
