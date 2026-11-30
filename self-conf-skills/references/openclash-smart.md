@@ -3,9 +3,9 @@
 > 本文不是本仓现役交付（本仓现役是 Surge / Egern / mihomo / Stash）。
 > 仅供"若要把本仓的分流思路移植到 OpenClash Smart 内核 / smart 内核的 mihomo 客户端"时参考。
 
-> 🧩 **两种用法，按你的客户端选：**
-> - **支持 JS 覆写的 mihomo 客户端 + smart 内核** → 用 [`openclash/clash-smart.js`](../../openclash/clash-smart.js)：`function main(config)` 直接把「自动类分流组」改成 `type: smart` + `policy-priority` 权重（与本仓 `clash/override/*.js` 同机制）。
-> - **OpenClash LuCI 原生**（它不跑 JS）→ 用 `.conf` 里的 `CORE_TYPE = Smart` + `SMART_POLICY_PRIORITY`，示例见 [`openclash/Overwrite-smart.conf.example`](../../openclash/Overwrite-smart.conf.example)。
+> 🧩 **先把机制搞清，再选对形态：**
+> - **OpenClash 原生（这是你要的"脚本效果"）**：OpenClash **不执行 JS**；它的"脚本等价物"是**覆写模块 `.conf` 的 `[YAML]` 段**（内置 `YAML.rb` 引擎，支持 `proxy-groups*` + `where/set` **批量改分流组**）。示例 [`openclash/Overwrite-smart.conf.example`](../../openclash/Overwrite-smart.conf.example)：把所有自动组分流组批量改成 `type: smart` + `policy-priority`，效果等同在 mihomo JS 覆写里改 `proxy-groups`，但走 OpenClash 原生引擎。
+> - **支持 JS 覆写的非 OpenClash 客户端（Mihomo Party 等）+ smart 内核**：才用 [`openclash/clash-smart.js`](../../openclash/clash-smart.js)（`function main(config)` 写法）。**这不是 OpenClash 的用法。**
 
 ## 1. 关键事实：OpenClash 没有 JavaScript 覆写
 
