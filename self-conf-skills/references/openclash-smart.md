@@ -1,7 +1,11 @@
 # OpenClash · Smart 内核 权重（policy-priority）说明
 
 > 本文不是本仓现役交付（本仓现役是 Surge / Egern / mihomo / Stash）。
-> 仅供"若要把本仓的分流思路移植到 OpenClash 的 Smart 内核"时参考。
+> 仅供"若要把本仓的分流思路移植到 OpenClash Smart 内核 / smart 内核的 mihomo 客户端"时参考。
+
+> 🧩 **两种用法，按你的客户端选：**
+> - **支持 JS 覆写的 mihomo 客户端 + smart 内核** → 用 [`openclash/clash-smart.js`](../../openclash/clash-smart.js)：`function main(config)` 直接把「自动类分流组」改成 `type: smart` + `policy-priority` 权重（与本仓 `clash/override/*.js` 同机制）。
+> - **OpenClash LuCI 原生**（它不跑 JS）→ 用 `.conf` 里的 `CORE_TYPE = Smart` + `SMART_POLICY_PRIORITY`，示例见 [`openclash/Overwrite-smart.conf.example`](../../openclash/Overwrite-smart.conf.example)。
 
 ## 1. 关键事实：OpenClash 没有 JavaScript 覆写
 
