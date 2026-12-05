@@ -417,27 +417,26 @@ def main():
             fc = _provider_fields(root, "clash", fam)
             fs = _provider_fields(root, "stash", fam)
             pd = []
-            # ① mihomo 侧规范：能 mrs 的一律 mrs，不能的登记在 CLASSICAL_ONLY。
-            #    这不是「豁免」—— 两侧各有确定性期望值，写错就判负。
-            for k, v in fc.items():
-                fmt = str(v.get("format") or "yaml")
-                bh = str(v.get("behavior") or "classical")
-                if k in CLASSICAL_ONLY:
-                    if (fmt, bh) != ("yaml", "classical"):
-                        pd.append("%s 在 CLASSICAL_ONLY（含 KEYWORD/REGEX/IP 等 mrs 装不下的类型），"
-                                  "必须 yaml+classical，现为 %s+%s" % (k, fmt, bh))
-                elif fmt != "mrs":
-                    pd.append("%s 是纯域名/ipcidr 集，应为 format=mrs（现 %s）；"
-                              "若它其实含 mrs 装不下的类型，登记进 CLASSICAL_ONLY 并写明依据"
-                              % (k, fmt))
-                elif bh not in ("domain", "ipcidr"):
-                    pd.append("%s 的 behavior=%s 与 format=mrs 不匹配"
-                              "（mrs 只支持 domain / ipcidr）" % (k, bh))
-            # ② Stash 侧规范：无 mrs，只认 yaml/text（profiles/stash.md §2）。
-            for k, v in fs.items():
-                fmt = str(v.get("format") or "yaml")
-                if fmt not in ("yaml", "text"):
-                    pd.append("stash/%s 的 format=%s —— Stash 只支持 yaml/text" % (k, fmt))
+            # ① 两侧同规范：能 mrs 的一律 mrs，不能的登记在 CLASSICAL_ONLY。
+            #    2026-12-05 起 Stash 官方也支持 MRS（rule-set 页：behavior 仅
+            #    domain / ipcidr），所以不再是「mihomo 用 mrs、Stash 用 yaml」的
+            #    双轨 —— 两侧应完全同格式，写错就判负。
+            for side, fp in (("clash", fc), ("stash", fs)):
+                for k, v in (fp or {}).items():
+                    fmt = str(v.get("format") or "yaml")
+                    bh = str(v.get("behavior") or "classical")
+                    if k in CLASSICAL_ONLY:
+                        if (fmt, bh) != ("yaml", "classical"):
+                            pd.append("%s/%s 在 CLASSICAL_ONLY（含 KEYWORD/REGEX/IP 等 mrs "
+                                      "装不下的类型），必须 yaml+classical，现为 %s+%s"
+                                      % (side, k, fmt, bh))
+                    elif fmt != "mrs":
+                        pd.append("%s/%s 是纯域名/ipcidr 集，应为 format=mrs（现 %s）；"
+                                  "若它其实含 mrs 装不下的类型，登记进 CLASSICAL_ONLY 并写明依据"
+                                  % (side, k, fmt))
+                    elif bh not in ("domain", "ipcidr"):
+                        pd.append("%s/%s 的 behavior=%s 与 format=mrs 不匹配"
+                                  "（mrs 只支持 domain / ipcidr）" % (side, k, bh))
             # ③ 共享语义：刷新周期与上游资源必须两边说的是同一件事。
             #    url 的扩展名两侧刻意不同（.mrs vs .yaml/.list），故比「去扩展名 + 去 -domain」的标识。
             for k in fc:

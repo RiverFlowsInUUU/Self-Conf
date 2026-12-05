@@ -153,123 +153,123 @@ proxy-groups: #!replace
 rule-providers: #!replace
   apple-update:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-update.list
-    path: ./ruleset/apple-update.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-update.mrs
+    path: ./ruleset/apple-update.mrs
     interval: 86400
   spotify:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.list
-    path: ./ruleset/spotify.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs
+    path: ./ruleset/spotify.mrs
     interval: 86400
   private:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.list
-    path: ./ruleset/private-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+    path: ./ruleset/private-domain.mrs
     interval: 86400
   category-ai-chat-!cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.list
-    path: ./ruleset/category-ai-chat-ncn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.mrs
+    path: ./ruleset/category-ai-chat-ncn.mrs
     interval: 86400
   github:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.list
-    path: ./ruleset/github.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
+    path: ./ruleset/github.mrs
     interval: 86400
   youtube:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.list
-    path: ./ruleset/youtube.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs
+    path: ./ruleset/youtube.mrs
     interval: 86400
   google:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.list
-    path: ./ruleset/google.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
     interval: 86400
   microsoft:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.list
-    path: ./ruleset/microsoft.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
+    path: ./ruleset/microsoft.mrs
     interval: 86400
   apple-cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.list
-    path: ./ruleset/apple-cn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.mrs
+    path: ./ruleset/apple-cn.mrs
     interval: 86400
   telegram:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.list
-    path: ./ruleset/telegram.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
     interval: 86400
   twitter:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.list
-    path: ./ruleset/twitter.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs
+    path: ./ruleset/twitter.mrs
     interval: 86400
   cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.list
-    path: ./ruleset/cn-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn-domain.mrs
     interval: 86400
   openai:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.list
-    path: ./ruleset/openai.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs
+    path: ./ruleset/openai.mrs
     interval: 86400
   google-gemini:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.list
-    path: ./ruleset/google-gemini.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
+    path: ./ruleset/google-gemini.mrs
     interval: 86400
   geoip-private:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.list
-    path: ./ruleset/geoip-private.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+    path: ./ruleset/geoip-private.mrs
     interval: 86400
   geoip-google:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.list
-    path: ./ruleset/geoip-google.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
+    path: ./ruleset/geoip-google.mrs
     interval: 86400
   geoip-telegram:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.list
-    path: ./ruleset/geoip-telegram.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/geoip-telegram.mrs
     interval: 86400
   geoip-cn:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.list
-    path: ./ruleset/geoip-cn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+    path: ./ruleset/geoip-cn.mrs
     interval: 86400
   RFU-Direct:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml
-    path: ./ruleset/RFU-Direct.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs
+    path: ./ruleset/RFU-Direct.mrs
     interval: 86400
   RFU-Ads:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml
-    path: ./ruleset/RFU-Ads.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs
+    path: ./ruleset/RFU-Ads.mrs
     interval: 86400
   emby:
     behavior: classical

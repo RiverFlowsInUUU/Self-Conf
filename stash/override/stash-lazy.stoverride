@@ -84,51 +84,54 @@ rule-providers: #!replace
   # ── 3 份 geosite（域名分类）─────────────────────────────────────────────
   private:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.list
-    path: ./ruleset/private-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+    path: ./ruleset/private-domain.mrs
     interval: 86400
   cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.list
-    path: ./ruleset/cn-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn-domain.mrs
     interval: 86400
   category-ai-chat-!cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.list
-    path: ./ruleset/category-ai-chat-ncn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.mrs
+    path: ./ruleset/category-ai-chat-ncn.mrs
     interval: 86400
 
   # ── 2 份 geoip（IP 兜底）────────────────────────────────────────────────
   geoip-private:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.list
-    path: ./ruleset/geoip-private.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+    path: ./ruleset/geoip-private.mrs
     interval: 86400
   geoip-cn:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.list
-    path: ./ruleset/geoip-cn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+    path: ./ruleset/geoip-cn.mrs
     interval: 86400
 
   # 2026-11-22：移除 AWAvenue-Ads provider —— 已并入 RFU-Rules/mihomo-ads.yaml（94%）。
 
   # ── 直连白名单 / 广告主清单（自托管 RFU-Rules 仓）───────────────────────
+  # 2026-12-05：改 domain + mrs。Stash 官方 rule-set 页明确「支持 MRS 格式规则集，
+  #             behavior 仅 domain / ipcidr」—— 不是 mihomo 专有，两侧可同格式。
+  #             RFU-AI / Claude-Anthropic 含 KEYWORD/REGEX/IP-CIDR，仍 classical。
   RFU-Direct:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml
-    path: ./ruleset/RFU-Direct.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs
+    path: ./ruleset/RFU-Direct.mrs
     interval: 86400
   RFU-Ads:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml
-    path: ./ruleset/RFU-Ads.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs
+    path: ./ruleset/RFU-Ads.mrs
     interval: 86400
 
   # ── 本仓自托管清单（上游无对应集）───────────────────────────────────────

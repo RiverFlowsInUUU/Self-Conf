@@ -272,16 +272,17 @@ proxy-groups: #!replace
 # ════════════════════════════════════════════════════════════════════════════
 #
 #  Stash 的 rule-provider 必须显式声明 `behavior` + `format`（官方〈规则集合〉）。
-#  本文件把 mihomo 的 MRS 换成等价的 **text(.list) / yaml**：
-#    · geosite/*  → behavior: domain, format: text   （.list 就是 mihomo 的 text 形态）
-#    · geoip/*    → behavior: ipcidr, format: text
-#    · 自托管/上游 5 份 → behavior: classical, format: yaml
+#  2026-12-05 起与 mihomo 侧完全同格式 —— 域名/ipcidr 集一律 MRS：
+#    · geosite/*  → behavior: domain, format: mrs
+#    · geoip/*    → behavior: ipcidr, format: mrs
+#    · 自托管/上游 4 份 → behavior: classical, format: yaml（含 KEYWORD/REGEX/IP）
 #
-#  ⚠️ 为什么不用 MRS：Stash 确实支持 MRS（限 behavior 为 domain / ipcidr），
-#     但官方〈规则集合〉的 format 参数只列了 yaml / text。为避免踩版本差异，
-#     这里统一用**官方明确列出的** text / yaml —— 代价是内存略高，
-#     好处是任何 Stash 版本都能加载。想省内存可把下面 domain / ipcidr 项的
-#     `.list` 换成 `.mrs` 并加 `format: mrs`，自行实测。
+#  ✅ 依据（官方〈规则集合〉原文）：「Stash 也支持使用 MRS 格式的规则集，
+#     目前支持 behavior 为 domain 和 ipcidr 的规则集。」
+#
+#  ⚠️ 此前一直走 text(.list)，理由写成「format 参数一节只列 yaml / text」——
+#     那是把**示例**当成了枚举：文档正文的 Callout 明确写着支持 MRS。
+#     代价是每份集多下载约 5 倍体积、内存也更高，白付了一年多。
 #
 #  ⚠️ 为什么不用 classical 装域名集：Stash 官方〈编写高效配置〉明确「不建议使用
 #     大量 classical 类型的规则集合」—— 它只能顺序匹配，显著增加耗时与内存。
@@ -291,129 +292,129 @@ rule-providers: #!replace
   # ── 15 份 geosite（域名分类）────────────────────────────────────────────
   apple-update:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-update.list
-    path: ./ruleset/apple-update.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-update.mrs
+    path: ./ruleset/apple-update.mrs
     interval: 86400
   spotify:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.list
-    path: ./ruleset/spotify.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs
+    path: ./ruleset/spotify.mrs
     interval: 86400
   private:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.list
-    path: ./ruleset/private-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+    path: ./ruleset/private-domain.mrs
     interval: 86400
   category-ai-chat-!cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.list
-    path: ./ruleset/category-ai-chat-ncn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-chat-!cn.mrs
+    path: ./ruleset/category-ai-chat-ncn.mrs
     interval: 86400
   github:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.list
-    path: ./ruleset/github.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
+    path: ./ruleset/github.mrs
     interval: 86400
   youtube:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.list
-    path: ./ruleset/youtube.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs
+    path: ./ruleset/youtube.mrs
     interval: 86400
   google:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.list
-    path: ./ruleset/google.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
     interval: 86400
   microsoft:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.list
-    path: ./ruleset/microsoft.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
+    path: ./ruleset/microsoft.mrs
     interval: 86400
   apple-cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.list
-    path: ./ruleset/apple-cn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.mrs
+    path: ./ruleset/apple-cn.mrs
     interval: 86400
   telegram:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.list
-    path: ./ruleset/telegram.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
     interval: 86400
   twitter:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.list
-    path: ./ruleset/twitter.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs
+    path: ./ruleset/twitter.mrs
     interval: 86400
   cn:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.list
-    path: ./ruleset/cn-domain.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn-domain.mrs
     interval: 86400
   openai:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.list
-    path: ./ruleset/openai.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs
+    path: ./ruleset/openai.mrs
     interval: 86400
   google-gemini:
     behavior: domain
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.list
-    path: ./ruleset/google-gemini.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
+    path: ./ruleset/google-gemini.mrs
     interval: 86400
 
   # ── 4 份 geoip（IP 兜底）────────────────────────────────────────────────
   geoip-private:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.list
-    path: ./ruleset/geoip-private.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+    path: ./ruleset/geoip-private.mrs
     interval: 86400
   geoip-google:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.list
-    path: ./ruleset/geoip-google.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
+    path: ./ruleset/geoip-google.mrs
     interval: 86400
   geoip-telegram:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.list
-    path: ./ruleset/geoip-telegram.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/geoip-telegram.mrs
     interval: 86400
   geoip-cn:
     behavior: ipcidr
-    format: text
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.list
-    path: ./ruleset/geoip-cn.list
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+    path: ./ruleset/geoip-cn.mrs
     interval: 86400
 
   # 2026-11-22：移除 AWAvenue-Ads provider —— 已并入 RFU-Rules/mihomo-ads.yaml（94%）。
 
   # ── 直连白名单 / 广告主清单（自托管 RFU-Rules 仓，命名与 mihomo 侧一致）─
   RFU-Direct:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml
-    path: ./ruleset/RFU-Direct.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs
+    path: ./ruleset/RFU-Direct.mrs
     interval: 86400
   RFU-Ads:
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml
-    path: ./ruleset/RFU-Ads.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs
+    path: ./ruleset/RFU-Ads.mrs
     interval: 86400
 
   # ── 本仓自托管清单（上游无对应集，或属自用枚举）─────────────────────────

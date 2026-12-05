@@ -58,7 +58,7 @@ mihomo 的 JS 覆写（`clash/override/clash-*.js`）由**客户端扩展**提�
 | 假 IP 模式 | `enhanced-mode: fake-ip` + `fake-ip-range` | **无此键** —— 默认就是 Fake IP | 不写 |
 | DNS 层广告拦截 | `nameserver-policy: rcode://success` | **无 rcode 语法** ⇒ 改由**规则层 AD 组**承担 | 效果等价，发生在连接阶段 |
 | IPv6 | 顶层 + `dns.ipv6` **两处**显式关 | 按官方〈IPv6 兼容性〉**自动**选择 | 不写该键 |
-| 规则集格式 | `.mrs` 二进制（省内存） | 官方 `format` 只列 `yaml` / `text` | 本仓用 `text`/`yaml` 保守取值 |
+| 规则集格式 | `.mrs` 二进制（省内存） | **同样支持 `.mrs`**（rule-set 页：「Stash 也支持使用 MRS 格式的规则集，目前支持 behavior 为 domain 和 ipcidr」） | 与 mihomo 同格式，纯域名/ipcidr 集一律 mrs |
 | 策略组隐藏 | — | `hidden: true` 可用 | 未见官方正文，但社区广泛使用 |
 
 ---

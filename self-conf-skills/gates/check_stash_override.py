@@ -51,12 +51,13 @@ except ImportError:
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
-# ⚠️ 官方〈规则集合〉列出的 behavior × format 组合。
-#    MRS 未列入「format 参数」一节（第三方站点说支持，但官方正文只写 yaml/text），
+# ⚠️ Stash 官方〈规则集合〉的 behavior × format 组合。
+#    2026-12-05 复核：rule-set 页明确「Stash 也支持使用 MRS 格式的规则集，目前支持
+#    behavior 为 domain 和 ipcidr」—— 上一版记成「官方只写 yaml/text」是漏读该段落。
 #    故本仓只用这两者 —— 任何 Stash 版本都能加载。
 OK_BEHAVIOR_FORMAT = {
-    ("domain", "yaml"), ("domain", "text"),
-    ("ipcidr", "yaml"), ("ipcidr", "text"),
+    ("domain", "yaml"), ("domain", "text"), ("domain", "mrs"),
+    ("ipcidr", "yaml"), ("ipcidr", "text"), ("ipcidr", "mrs"),
     ("classical", "yaml"), ("classical", "text"),
 }
 
