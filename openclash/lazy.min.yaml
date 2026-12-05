@@ -68,17 +68,17 @@ rule-providers:
     interval: 86400
   RFU-Direct:
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml
-    path: ./rule_provider/RFU-Direct.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs
+    path: ./rule_provider/RFU-Direct.mrs
     interval: 86400
   RFU-Ads:
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml
-    path: ./rule_provider/RFU-Ads.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs
+    path: ./rule_provider/RFU-Ads.mrs
     interval: 86400
   RFU-AI:
     type: http

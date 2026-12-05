@@ -269,10 +269,14 @@ def _provider_fields(root, side, fam):
 
 # provider 中**刻意不同**的字段：
 #   · format —— mihomo 用 mrs（省内存），Stash 官方只列 yaml/text（见 profiles/stash.md §2）
+#   · behavior —— 2026-12-05：mrs 只支持 domain/ipcidr（mihomo 官方 rule-providers 约束），
+#                 而 Stash 无 mrs ⇒ 同一份名单两侧必然是 domain(mihomo) vs classical(Stash)。
+#                 配对自洽另由 F3 的单向判据守（mrs ⇒ behavior∈{domain,ipcidr}），
+#                 否则豁免会掩盖「随手改 behavior」。
 #   · url/path —— 前者指向 .mrs、后者指向 .list/.yaml；path 前缀也不同（rule_provider vs ruleset）
 #   · type —— mihomo 写 `type: http`，Stash 无此键
 # ⚠️ 其余（interval 等）必须一致 —— 刷新周期漂移是真实风险。
-PROVIDER_FIELD_EXEMPT = ("format", "url", "path", "type")
+PROVIDER_FIELD_EXEMPT = ("format", "behavior", "url", "path", "type")
 
 
 def _url_stem(url):
@@ -289,7 +293,11 @@ def _url_stem(url):
     if not url:
         return None
     import re as _re
-    return _re.sub(r"\.(list|txt|yaml|yml|mrs)$", "", str(url).rstrip("/"), flags=_re.I)
+    s = _re.sub(r"\.(list|txt|yaml|yml|mrs)$", "", str(url).rstrip("/"), flags=_re.I)
+    # 2026-12-05：同一名单的两份序列化 —— mihomo 侧 `-domain.mrs`（domain 行为），
+    # Stash 侧 `.yaml`（classical）。去掉 `-domain` 才是同一份上游资源，
+    # 否则「对照两份等价文件」会被误报成「指向不同资源」。
+    return _re.sub(r"-domain$", "", s, flags=_re.I)
 
 
 def _load(root, side, fam):
@@ -384,7 +392,7 @@ def main():
                     break
             bad.append("F2 %-7s clash 与 stash 组不一致：%s" % (fam, "；".join(d)))
 
-        # ── F3：rule-provider 键序列 + 逐字段（除 format/url/path/type）──
+        # ── F3：rule-provider 键序列 + 逐字段（除 format/behavior/url/path/type）──
         pc = _providers(root, "clash", fam)
         ps = _providers(root, "stash", fam)
         if pc != ps:
@@ -420,9 +428,19 @@ def main():
                 if uc and us and uc != us:
                     pd.append("%s 的 url 指向不同资源：clash=…/%s stash=…/%s"
                               % (k, uc, us))
+            # behavior 随 format 一起豁免（Stash 无 mrs），但**配对必须自洽**：
+            # mrs 只支持 domain / ipcidr（mihomo 官方 rule-providers 约束）。
+            # 没有这一条，豁免表就成了「behavior 写错也全绿」的逃生口。
+            for side, fp in (("clash", fc), ("stash", fs)):
+                for k, v in (fp or {}).items():
+                    fmt = str(v.get("format") or "yaml")
+                    bh = str(v.get("behavior") or "classical")
+                    if fmt == "mrs" and bh not in ("domain", "ipcidr"):
+                        pd.append("%s/%s 的 behavior=%s 与 format=mrs 不匹配"
+                                  "（mrs 只支持 domain / ipcidr）" % (side, k, bh))
             if not pd:
                 ok.append("F3 %-7s clash ≡ stash 规则集键序列与字段相同"
-                          "（%d 份，除 format/url/path/type）" % (fam, len(pc or [])))
+                          "（%d 份，除 format/behavior/url/path/type）" % (fam, len(pc or [])))
             else:
                 bad.append("F3 %-7s 规则集字段不一致（如 interval 漂移）：%s"
                            % (fam, "；".join(pd[:3])))

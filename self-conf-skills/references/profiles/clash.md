@@ -648,23 +648,23 @@ rule-providers:
 
 #### 9.3 本仓的实际组合
 
-分流版 25 份：
+分流版 24 份：
 
 | format × behavior | 份数 | 例 |
 |:--|:-:|:--|
-| `mrs` + `domain` | **16** | `apple-update` · `spotify` · `private` · `anthropic` · `category-ai-chat-!cn` · `github` · `youtube` · `google` · `microsoft` · `apple-cn` · `telegram` · `twitter` · `cn` · `openai` · `google-gemini` · `AWAvenue-Ads` |
+| `mrs` + `domain` | **16** | `apple-update` · `spotify` · `private` · `category-ai-chat-!cn` · `github` · `youtube` · `google` · `microsoft` · `apple-cn` · `telegram` · `twitter` · `cn` · `openai` · `google-gemini` · `RFU-Direct` · `RFU-Ads` |
 | `mrs` + `ipcidr` | **4** | `geoip-private` · `geoip-google` · `geoip-telegram` · `geoip-cn` |
-| `yaml` + `classical` | **5** | `RFU-Direct` · `RFU-Ads` · `emby` · `RFU-AI` · `apple-system` |
+| `yaml` + `classical` | **4** | `emby` · `RFU-AI` · `Claude-Anthropic` · `apple-system` |
 
 懒人版 10 份：
 
 | format × behavior | 份数 | 例 |
 |:--|:-:|:--|
-| `mrs` + `domain` | **4** | `private` · `cn` · `category-ai-chat-!cn` · `AWAvenue-Ads` |
+| `mrs` + `domain` | **5** | `private` · `cn` · `category-ai-chat-!cn` · `RFU-Direct` · `RFU-Ads` |
 | `mrs` + `ipcidr` | **2** | `geoip-private` · `geoip-cn` |
-| `yaml` + `classical` | **4** | `RFU-Direct` · `RFU-Ads` · `RFU-AI` · `apple-system` |
+| `yaml` + `classical` | **3** | `RFU-AI` · `Claude-Anthropic` · `apple-system` |
 
-> ⚠️ `lazy.yaml` 头注写的是「5 份 MRS + 5 份 yaml」，实际是 **6 mrs + 4 yaml**（§18.4）。
+> ⚠️ 2026-12-05：`RFU-Direct` / `RFU-Ads` 改 domain + mrs（`-domain.mrs`）。`RFU-AI` 与 `Claude-Anthropic` 含 KEYWORD·REGEX·IP-CIDR，mrs 装不下，仍 yaml + classical。
 
 #### 9.4 `behavior` 选错的后果
 
@@ -1071,7 +1071,7 @@ if cn_idx and ads_idx and min(ads_idx) > min(cn_idx):
 
 | 集 | behavior | 可用 |
 |:--|:---------|:--:|
-| `RFU-Ads` | `classical` | ✅（classical 时**仅生效其中的域名类规则**；2026-11-22 起唯一广告集） |
+| `RFU-Ads` | `domain`（mrs） | ✅（domain 行为下全额生效；2026-11-22 起唯一广告集） |
 | `geoip-cn` 之类 | `ipcidr` | ❌ 放进 `fake-ip-filter` 无意义 |
 
 #### 15.4 命中的代价
@@ -2395,8 +2395,8 @@ WeChat 换到上游活跃维护的 `.mrs`（原因见 §0.3）。
 
 | 规则集 | 格式 | 行为 | 去向 | 用在哪 | 来源 |
 |:-------|:-----|:-----|:-----|:--:|:-----|
-| `RFU-Direct` | YAML | `classical` | `DIRECT` | 两份 | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-direct.yaml`（上游 2026-10-04 由 `*-white-guard.*` 改名而来，旧名已 404） |
-| `RFU-Ads` | YAML | `classical` | `AD` | 两份 | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ads.yaml`（2026-11-22 起为唯一广告集，原 AWAvenue 已并入） |
+| `RFU-Direct` | MRS | `domain` | `DIRECT` | 两份（Stash 仍 YAML/`classical`） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-direct-domain.mrs`（同名单的 `+.x` 序列化；2026-12-05 由旧名 mihomo-direct.yaml 改来，前缀树免逐条线性扫） |
+| `RFU-Ads` | MRS | `domain` | `AD` | 两份（Stash 仍 YAML/`classical`） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ads-domain.mrs`（2026-12-05 由旧名 mihomo-ads.yaml 改来；同名单，前缀树免 8638 条线性扫） |
 | `RFU-AI` | YAML | `classical` | `AI` | 两份 | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ai.yaml`（Surge / Egern 复用同仓的 Surge 格式清单；条数随周更变化，见文件头注） |
 | `apple-system` | text | `classical` | `DIRECT` | 仅懒人版 | [self-conf](https://github.com/RiverFlowsInUUU/self-conf) · `rules/apple_system.list` |
 

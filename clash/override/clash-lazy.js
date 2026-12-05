@@ -5,7 +5,7 @@
 //  作用
 //    对任意 mihomo 订阅配置做整体覆写，使其与本仓库 profiles/lazy.yaml 一致：
 //      · 3 个策略组（Proxy / AI / AD）
-//      · 10 份规则集（5 份 MRS + 5 份 yaml）+ 13 条规则
+//      · 10 份规则集（7 份 MRS + 3 份 yaml）+ 13 条规则
 //        2026-11-22：移除 AWAvenue-Ads（一份 MRS 规则集及其分流规则，已并入 RFU-Ads 94%）。
 //      · DNS 双层广告拦截（fake-ip-filter + nameserver-policy rcode://success）
 //      · 订阅内的节点直接成为组内成员 —— 不再需要 Airport 订阅槽位
@@ -99,7 +99,7 @@ function main(config) {
   const rp = {};
   config["rule-providers"] = rp;
 
-  // 5 份 MRS（原 GEOSITE / GEOIP 原生层，改为远程集以摆脱 geosite.dat 依赖）
+  // MRS 远程集：原 GEOSITE / GEOIP 原生层，摆脱 geosite.dat 依赖（内置 3 domain + 2 ipcidr）
   [
     { n: "private", b: "domain" },
     { n: "cn", b: "domain" },
@@ -131,20 +131,23 @@ function main(config) {
   // 2026-11-22：移除 AWAvenue-Ads provider —— 已并入 RFU-Rules/mihomo-ads.yaml（94%）。
 
   // 直连白名单 / 广告主清单（自托管 RFU-Rules 仓，命名与分流版一致）
+  // 2026-12-05：RFU-Direct / RFU-Ads 改 behavior=domain + format=mrs ——
+  //        RFU-Rules 已出对应的 -domain.mrs（同一名单，前缀树查表）。
+  //        RFU-AI / Claude-Anthropic 含 KEYWORD·REGEX·IP-CIDR，mrs 装不下，仍 classical。
   rp["RFU-Direct"] = {
     type: "http",
-    behavior: "classical",
-    format: "yaml",
-    url: "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml",
-    path: "./rule_provider/RFU-Direct.yaml",
+    behavior: "domain",
+    format: "mrs",
+    url: "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs",
+    path: "./rule_provider/RFU-Direct.mrs",
     interval: 86400,
   };
   rp["RFU-Ads"] = {
     type: "http",
-    behavior: "classical",
-    format: "yaml",
-    url: "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml",
-    path: "./rule_provider/RFU-Ads.yaml",
+    behavior: "domain",
+    format: "mrs",
+    url: "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs",
+    path: "./rule_provider/RFU-Ads.mrs",
     interval: 86400,
   };
 
