@@ -29,6 +29,8 @@
 *.pcap  binary
 *.p12   binary
 *.pem   binary
+# mihomo MRSv1（zstd 流）：绝不可做行尾转换，声明为二进制
+*.mrs   binary
 
 # 明确列出常见文本类型，避免 `text=auto` 因内容启发式误判成二进制
 *.conf  text eol=lf

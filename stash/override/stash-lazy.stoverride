@@ -73,9 +73,12 @@ proxy-groups: #!replace
 # ════════════════════════════════════════════════════════════════════════════
 #
 #  Stash 的 rule-provider 必须显式声明 `behavior` + `format`：
-#    · geosite/* → behavior: domain, format: text
-#    · geoip/*   → behavior: ipcidr, format: text
+#    · geosite/* → behavior: domain, format: mrs
+#    · geoip/*   → behavior: ipcidr, format: mrs
 #    · 自托管/上游清单 → behavior: classical, format: yaml
+#
+#  ✅ Stash 官方〈规则集合〉：「Stash 也支持使用 MRS 格式的规则集，目前支持
+#     behavior 为 domain 和 ipcidr 的规则集。」与 mihomo 侧同格式。
 #
 #  ⚠️ 官方〈编写高效配置〉明确「不建议使用大量 classical 类型」——
 #     故能归入 domain / ipcidr 索引结构的一律不写成 classical。

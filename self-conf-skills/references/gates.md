@@ -1408,7 +1408,7 @@ python self-conf-skills/gates/clash/check_script_sync.py "$SB"   # 期望 0
 
 | # | 注入 | 期望 |
 |:-:|:-----|:-----|
-| 15 | 把副本里某条 rule-provider URL 的后缀改成一个必死的名字（如 `mihomo-direct.yaml` → `mihomo-white-guard.yaml`，即当年真实死链）| 该 URL 标 `NG` + 末尾 `死链 N 个` + exit 1 |
+| 15 | 把副本里某条 rule-provider URL 的后缀改成一个必死的名字（如 `mihomo-direct-domain.mrs` → `mihomo-white-guard.mrs`，即当年真实死链的等价形态）| 该 URL 标 `NG` + 末尾 `死链 N 个` + exit 1 |
 
 ⚠️ 这道门**需要联网**，且要跑完整个 URL 列表（数十个，每个最多 2×timeout）。
 本地验证时用 `--timeout 8` 加速；CI 上用 `--timeout 20`。

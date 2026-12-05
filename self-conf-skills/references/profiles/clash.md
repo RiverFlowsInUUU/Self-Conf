@@ -2395,8 +2395,8 @@ WeChat 换到上游活跃维护的 `.mrs`（原因见 §0.3）。
 
 | 规则集 | 格式 | 行为 | 去向 | 用在哪 | 来源 |
 |:-------|:-----|:-----|:-----|:--:|:-----|
-| `RFU-Direct` | MRS | `domain` | `DIRECT` | 两份（Stash 仍 YAML/`classical`） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-direct-domain.mrs`（同名单的 `+.x` 序列化；2026-12-05 由旧名 mihomo-direct.yaml 改来，前缀树免逐条线性扫） |
-| `RFU-Ads` | MRS | `domain` | `AD` | 两份（Stash 仍 YAML/`classical`） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ads-domain.mrs`（2026-12-05 由旧名 mihomo-ads.yaml 改来；同名单，前缀树免 8638 条线性扫） |
+| `RFU-Direct` | MRS | `domain` | `DIRECT` | 四份（mihomo / OpenClash / Stash 同 MRS；Surge/Egern 走 `.list`） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-direct-domain.mrs`（同名单的 `+.x` 序列化；2026-12-05 由旧名 mihomo-direct.yaml 改来，前缀树免逐条线性扫） |
+| `RFU-Ads` | MRS | `domain` | `AD` | 四份（同上；Stash 官方支持 MRS，限 domain/ipcidr） | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ads-domain.mrs`（2026-12-05 由旧名 mihomo-ads.yaml 改来；同名单，前缀树免 8638 条线性扫） |
 | `RFU-AI` | YAML | `classical` | `AI` | 两份 | [RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) · `mihomo-ai.yaml`（Surge / Egern 复用同仓的 Surge 格式清单；条数随周更变化，见文件头注） |
 | `apple-system` | text | `classical` | `DIRECT` | 仅懒人版 | [self-conf](https://github.com/RiverFlowsInUUU/self-conf) · `rules/apple_system.list` |
 

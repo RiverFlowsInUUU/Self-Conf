@@ -266,7 +266,7 @@ provider 的 `behavior`，不是 `geoip-` 名字前缀。）
 | 旁路设备 :53 收口 | `hijack-dns = 8.8.8.8:53, …`（**列举式**） | `hijack_dns: ['*']` | **`tun.dns-hijack: [any:53]`** ⭐ 覆盖整个地址空间 | 由 Stash 网络引擎自动接管 |
 | 是否走路由规则 | `encrypted-dns-follow-outbound-mode = false` | — | **`respect-rules: true`**（反向：要它**跟着**规则走） | **默认"直接出站"、无 `respect-rules`**；对应物 `follow-rule`，官方不建议开 |
 | 关闭 IPv6 | `ipv6 = false` + `ipv6-vif = disable` | `ipv6: false` | **顶层 `ipv6: false` + `dns.ipv6: false`（两处）** | 按官方〈IPv6 兼容性〉**自动**选择，不写该键 |
-| 地理判定依赖 | `GeoLite2-Country.mmdb` | `Country.mmdb` + `GeoLite2-ASN.mmdb` | **无 dat** —— 全部远程 `.mrs` | 同 mihomo（stash 侧用 `.list`/`.yaml`） |
+| 地理判定依赖 | `GeoLite2-Country.mmdb` | `Country.mmdb` + `GeoLite2-ASN.mmdb` | **无 dat** —— 全部远程 `.mrs` | 同 mihomo（Stash 亦支持 MRS，两侧同格式） |
 | 判据脚本 | `self-conf-skills/gates/surge/check_surge_dns.py` | `self-conf-skills/gates/egern/check_egern_dns.py` | `self-conf-skills/gates/clash/check_clash_dns.py` | **`self-conf-skills/gates/check_stash_dns.py`** |
 
 🚨 **Stash 列的「主 `nameserver` 必须大陆可达」是本表最贵的一格**（2026-10-11 真机事故）。

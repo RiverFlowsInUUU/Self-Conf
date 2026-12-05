@@ -1970,8 +1970,8 @@ PY
 grep -cE '^(IP-CIDR|IP-CIDR6|IP-ASN|GEOIP|ASN)' rules/emby.list rules/apple_system.list
 # AI 清单已迁出，其零 IP 纪律由姊妹仓 RFU-Rules 的 verify_ai.py 守
 
-curl -s https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml \
-  | grep -cE 'IP-CIDR'
+curl -s https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.yaml \
+  | grep -cE 'IP-CIDR'   # 应为 0：domain 行为只带域名条目
 ```
 
 **本仓现役的规则集按行为分两类**（`self-conf-skills/gates/clash/check_structure.py` 读得到 `behavior`）：

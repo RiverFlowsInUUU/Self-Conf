@@ -1369,8 +1369,11 @@ https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/rules/emby.yaml
 而 Jinx 数据的那 2 份指向姊妹仓 `RFU-Rules`：
 
 ```
-https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct.yaml
-https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml
+https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-direct-domain.mrs
+https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs
+
+（Surge / Egern 仍引用同名 `.list` 版本 —— 它们不认 MRS；mihomo 与 Stash 两侧
+  均指向上述 `-domain.mrs`：同一份名单的 MRS 序列化，behavior=domain。）
 ```
 
 **同样是 RiverFlowsInUUU 名下的仓，为什么一个自托管、一个跨仓引用？**
