@@ -394,9 +394,26 @@ def main():
             "O2/3/4/5")
         passed += c14
 
+        # 15 路 四侧同步·mihomo 侧把「可 mrs 的集」退回 yaml
+        #      2026-12-05 起 mrs 是常规形态：纯域名 / ipcidr 集一律 mrs，退回即判负
+        #      （不是「允许两种」）。守的是规范，不是差异。
+        c15 = _case(
+            "四侧同步·clash 把可 mrs 的集退回 yaml",
+            lambda: _mutate(
+                os.path.join(sb, "clash", "profiles", "routing.yaml"),
+                "    behavior: domain\n"
+                "    format: mrs\n"
+                "    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads-domain.mrs\n",
+                "    behavior: classical\n"
+                "    format: yaml\n"
+                "    url: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-ads.yaml\n"),
+            [PY, os.path.join(GATES, "check_four_way_sync.py"), sb],
+            "应为 format=mrs")
+        passed += c15
+
         # ⚠️ 用例总数从用例本身派生，别写魔数：原先写死 `6`，加用例时必须同步改两处
         #    （`passed == 6` 与 `6 - passed`），漏改一处就会出现「明明全过却判负」。
-        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13, c14))
+        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13, c14, c15))
         print("\nTOTAL: %d discriminating, %d not" % (passed, total - passed))
         return 0 if passed == total else 1
     finally:

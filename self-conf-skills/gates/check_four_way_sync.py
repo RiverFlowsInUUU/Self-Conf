@@ -25,7 +25,9 @@
 ────────────────────────────────────────────────
 F1  `clash` 与 `stash` 的**规则逐字相同**（含 `no-resolve` 等 options；实测 27/27、13/13）。
 F2  `clash` 与 `stash` 的**组逐字段相同**（除 `filter`/`exclude-filter` 两个刻意项）。
-F3  `clash` 与 `stash` 的 rule-provider **键集合与序列**相同，且**逐字段**相同
+F3  `clash` 与 `stash` 的 rule-provider **键集合与序列**相同；表示层按**各侧规范**判
+    （mihomo：纯域名/ipcidr 一律 mrs，含 KEYWORD/REGEX/IP 者登记在 CLASSICAL_ONLY；
+     Stash：只认 yaml/text），共享语义（interval / 去扩展名后的上游资源）必须一致
     （除 `format`/`url`/`path`/`type`）；`url` 另比「去扩展名后的完整 URL」。
 F4  `surge` 与 `egern` 的**组名序列**相同。
 F5  四侧的**规则集去向（source → target）**一致，豁免表内的刻意差异除外。
@@ -267,16 +269,23 @@ def _provider_fields(root, side, fam):
     return data.get("rule-providers") or {}
 
 
-# provider 中**刻意不同**的字段：
-#   · format —— mihomo 用 mrs（省内存），Stash 官方只列 yaml/text（见 profiles/stash.md §2）
-#   · behavior —— 2026-12-05：mrs 只支持 domain/ipcidr（mihomo 官方 rule-providers 约束），
-#                 而 Stash 无 mrs ⇒ 同一份名单两侧必然是 domain(mihomo) vs classical(Stash)。
-#                 配对自洽另由 F3 的单向判据守（mrs ⇒ behavior∈{domain,ipcidr}），
-#                 否则豁免会掩盖「随手改 behavior」。
-#   · url/path —— 前者指向 .mrs、后者指向 .list/.yaml；path 前缀也不同（rule_provider vs ruleset）
-#   · type —— mihomo 写 `type: http`，Stash 无此键
-# ⚠️ 其余（interval 等）必须一致 —— 刷新周期漂移是真实风险。
-PROVIDER_FIELD_EXEMPT = ("format", "behavior", "url", "path", "type")
+# 表示层字段：**不参与跨侧逐字相等**，它们由各侧的格式规范决定（见 F3 的规范判据）。
+# 不再用「豁免表」放行，因为这不是「允许不同」，是两侧各自有确定性期望值。
+#   · mihomo：纯域名 / ipcidr 集一律 `format: mrs` + 对应 behavior
+#            （mrs 只支持 domain/ipcidr；前缀树免逐条线性扫，2026-12-05 起为常规形态）
+#   · Stash：官方只列 yaml/text，一律 `yaml` + `classical`
+REPRESENTATION_FIELDS = ("format", "behavior", "url", "path", "type")
+
+# 含 mrs 装不下的规则类型（DOMAIN-KEYWORD / URL-REGEX / IP-CIDR / IP-ASN / PROCESS-NAME），
+# 只能 classical。这张表是**待迁清单**：集子改成纯域名后要从这里删掉，删掉后
+# 上面的规范就会要求它必须 mrs（漏改会被判负）。
+CLASSICAL_ONLY = {
+    "RFU-AI",            # 9 DOMAIN-KEYWORD + 1 URL-REGEX
+    "Claude-Anthropic",  # 6 DOMAIN-KEYWORD + 1 IP-ASN + 5 IP-CIDR + 2 IP-CIDR6
+    # 自托管纯域名集，待补 mrs 生成链后迁出本表：
+    "emby",              # 4 DOMAIN-SUFFIX
+    "apple-system",      # 12 DOMAIN + 6 DOMAIN-SUFFIX
+}
 
 
 def _url_stem(url):
@@ -392,7 +401,7 @@ def main():
                     break
             bad.append("F2 %-7s clash 与 stash 组不一致：%s" % (fam, "；".join(d)))
 
-        # ── F3：rule-provider 键序列 + 逐字段（除 format/behavior/url/path/type）──
+        # ── F3：键序列 + 各侧表示层规范 + 共享语义（interval / 上游资源）──
         pc = _providers(root, "clash", fam)
         ps = _providers(root, "stash", fam)
         if pc != ps:
@@ -408,39 +417,42 @@ def main():
             fc = _provider_fields(root, "clash", fam)
             fs = _provider_fields(root, "stash", fam)
             pd = []
+            # ① mihomo 侧规范：能 mrs 的一律 mrs，不能的登记在 CLASSICAL_ONLY。
+            #    这不是「豁免」—— 两侧各有确定性期望值，写错就判负。
+            for k, v in fc.items():
+                fmt = str(v.get("format") or "yaml")
+                bh = str(v.get("behavior") or "classical")
+                if k in CLASSICAL_ONLY:
+                    if (fmt, bh) != ("yaml", "classical"):
+                        pd.append("%s 在 CLASSICAL_ONLY（含 KEYWORD/REGEX/IP 等 mrs 装不下的类型），"
+                                  "必须 yaml+classical，现为 %s+%s" % (k, fmt, bh))
+                elif fmt != "mrs":
+                    pd.append("%s 是纯域名/ipcidr 集，应为 format=mrs（现 %s）；"
+                              "若它其实含 mrs 装不下的类型，登记进 CLASSICAL_ONLY 并写明依据"
+                              % (k, fmt))
+                elif bh not in ("domain", "ipcidr"):
+                    pd.append("%s 的 behavior=%s 与 format=mrs 不匹配"
+                              "（mrs 只支持 domain / ipcidr）" % (k, bh))
+            # ② Stash 侧规范：无 mrs，只认 yaml/text（profiles/stash.md §2）。
+            for k, v in fs.items():
+                fmt = str(v.get("format") or "yaml")
+                if fmt not in ("yaml", "text"):
+                    pd.append("stash/%s 的 format=%s —— Stash 只支持 yaml/text" % (k, fmt))
+            # ③ 共享语义：刷新周期与上游资源必须两边说的是同一件事。
+            #    url 的扩展名两侧刻意不同（.mrs vs .yaml/.list），故比「去扩展名 + 去 -domain」的标识。
             for k in fc:
-                a = {f: v for f, v in fc[k].items() if f not in PROVIDER_FIELD_EXEMPT}
-                b = {f: v for f, v in (fs.get(k) or {}).items()
-                     if f not in PROVIDER_FIELD_EXEMPT}
-                if a != b:
-                    fields = {f for f in set(a) | set(b) if a.get(f) != b.get(f)}
-                    pd.append("%s 差异字段%s => %s vs %s"
-                              % (k, sorted(fields), {f: a.get(f) for f in fields},
-                                 {f: b.get(f) for f in fields}))
-            # ⚠️ url 虽在豁免表内（后缀 .mrs vs .list 刻意不同），但**语义必须等价**：
-            #    同一份规则集两侧必须指向**同名的上游资源**。对抗性自审实测：
-            #    只豁免 url 会**漏报**「把 stash 的 github 规则集指向 example.com」
-            #    —— 那是整份名单被换掉，比 interval 漂移严重得多。
-            #    故这里再比一层「去后缀后的 basename」。
-            for k in fc:
+                sv = fs.get(k) or {}
+                ivc, ivs = fc[k].get("interval"), sv.get("interval")
+                if ivc != ivs:
+                    pd.append("%s 的 interval 漂移：clash=%s stash=%s" % (k, ivc, ivs))
                 uc = _url_stem(fc[k].get("url"))
-                us = _url_stem((fs.get(k) or {}).get("url"))
+                us = _url_stem(sv.get("url"))
                 if uc and us and uc != us:
                     pd.append("%s 的 url 指向不同资源：clash=…/%s stash=…/%s"
                               % (k, uc, us))
-            # behavior 随 format 一起豁免（Stash 无 mrs），但**配对必须自洽**：
-            # mrs 只支持 domain / ipcidr（mihomo 官方 rule-providers 约束）。
-            # 没有这一条，豁免表就成了「behavior 写错也全绿」的逃生口。
-            for side, fp in (("clash", fc), ("stash", fs)):
-                for k, v in (fp or {}).items():
-                    fmt = str(v.get("format") or "yaml")
-                    bh = str(v.get("behavior") or "classical")
-                    if fmt == "mrs" and bh not in ("domain", "ipcidr"):
-                        pd.append("%s/%s 的 behavior=%s 与 format=mrs 不匹配"
-                                  "（mrs 只支持 domain / ipcidr）" % (side, k, bh))
             if not pd:
                 ok.append("F3 %-7s clash ≡ stash 规则集键序列与字段相同"
-                          "（%d 份，除 format/behavior/url/path/type）" % (fam, len(pc or [])))
+                          "（%d 份，表示层按各侧规范，共享语义一致）" % (fam, len(pc or [])))
             else:
                 bad.append("F3 %-7s 规则集字段不一致（如 interval 漂移）：%s"
                            % (fam, "；".join(pd[:3])))
