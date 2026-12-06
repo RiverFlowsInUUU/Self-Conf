@@ -79,7 +79,13 @@ mihomo 的 JS 覆写（`clash/override/clash-*.js`）由**客户端扩展**提�
 而规则**自上而下首次命中即生效** ⇒ 你的全部改动被架空，但 Stash 照常启动、
 不报任何错。这是本侧**结构上的**第一大坑。
 
-判据：`check_stash_override.py` 判据 ②。
+⭐ **唯一例外：`proxies`**（自有节点）。这一项**故意不写** `#!replace` ——
+它的意图与上面 4 项相反：那 4 项是「替换订阅内容」，`proxies` 是「与订阅节点并存」。
+前置插入正好让自有节点排在机场节点之前，且**不碰**订阅节点。
+写了 `#!replace` 反而会把订阅节点整段清空（只剩自有节点 ⇒ 直接断网）。
+
+判据：`check_stash_override.py` 判据 ②（对 `proxies` 是**反向**断言 ——
+它必须**没有** `#!replace`）。
 
 ### 3.2 没有 `include-all-proxies`，只有 `include-all`
 
@@ -90,6 +96,41 @@ mihomo 里两个键分工不同：`include-all-proxies` 只收内联 `proxies`�
 
 **副作用是好的**：`include-all` 天然覆盖 provider 里的节点 ——
 mihomo 侧「Smart 组看不到 provider 节点」那个问题，在 Stash 侧不存在。
+
+### 3.4 自带节点：`type: tailscale`（内置客户端，可直接声明）
+
+官方〈协议类型 · Tailscale〉（iOS/tvOS 3.4+ · macOS 4.2+）：
+
+> Tailscale 节点可以直接作为一个 `type: tailscale` 代理加入 Stash。
+> ……不填写 `auth-key`，在 Stash 的代理列表中打开对应节点菜单，
+> 进入 Tailscale 页面完成交互认证。
+
+```yaml
+proxies:                      # ⚠️ 不写 #!replace（见 §3.1）
+  - name: Tailscale
+    type: tailscale
+```
+
+| 键 | 作用 | 本仓取值 |
+|:--|:--|:--|
+| `auth-key` | 预认证密钥，填了就免交互 | 不填（走登录页） |
+| `hostname` | 向控制服务器报告的节点名 | 不填（用系统主机名） |
+| `control-url` | 控制服务器，换地址 = 换独立身份，需重新认证 | 不填（官方） |
+| `exit-node` | 优先出口节点（Stable ID / FQDN / hostname / IP） | 不填（自动选） |
+| `auto-route-disabled` | `true` 关闭自动 Tailnet 路由 | 不填（**默认开**） |
+| `direct-peer-udp` | 配 `dialer-proxy` 时对端 UDP 走本机网络 | 不填 |
+
+**首次使用**：代理列表 → 该节点菜单 → Tailscale 页面 → 开始认证 → 浏览器授权 → 返回等状态刷新。
+认证结果按控制服务器保存，之后不必重复登录。
+
+⚠️ **auto-route 优先于 `rules`**：官方原文「它会优先于配置文件中的 `rules` 进行匹配」。
+所以 tailnet 的 MagicDNS 后缀与各 Peer 的 v4/v6 地址会**直接**进该节点，
+不需要、也无法用规则改写；要完全自控才设 `auto-route-disabled: true`。
+
+⚠️ **它不该进任何 `include-all` 测速池**：tailscale 是"访问内网"的隧道，不是翻墙出口。
+`include-all: true` 会把它当普通节点收进去，于是被 `url-test` 反复测速、
+甚至可能被选成总出口。故各 `filter` 的负向断言里都要排除 `Tailscale`
+（与 `直连` / `DIRECT` 同列）—— 分流版 3 处（倍率三档）+ 懒人版 2 处（Proxy / AI）。
 
 ### 3.3 没有 `exclude-filter` —— 排除词合进 `filter`
 

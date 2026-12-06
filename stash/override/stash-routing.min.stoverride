@@ -4,6 +4,9 @@ desc: |-
   与本仓 mihomo 分流版同结构；DNS 防泄露与广告拦截口径一致。
   适用于任意 Stash 订阅 —— 节点自动并入各组，无需填写订阅地址。
 category: 'self-conf'
+proxies:
+  - name: Tailscale
+    type: tailscale
 proxy-groups: #!replace
   - name: Proxy
     type: select
@@ -26,7 +29,7 @@ proxy-groups: #!replace
     type: url-test
     hidden: true
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:^|[^\d.])(0\.\d*[1-9]))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])(0\.\d*[1-9]))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -34,7 +37,7 @@ proxy-groups: #!replace
     type: url-test
     hidden: true
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?!.*(?:^|[^\d.])(0\.\d*[1-9]))(?!.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?!.*(?:^|[^\d.])(0\.\d*[1-9]))(?!.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -42,7 +45,7 @@ proxy-groups: #!replace
     type: url-test
     hidden: true
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -105,7 +108,7 @@ proxy-groups: #!replace
   - name: Hong Kong
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:香港|港|HK|Hong))((?!(?:台|日|韩|新|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:香港|港|HK|Hong))((?!(?:台|日|韩|新|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -113,7 +116,7 @@ proxy-groups: #!replace
   - name: Taiwan
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:台湾|台|TW|Taiwan|Tai|TPE|Taipei))((?!(?:港|韩|新|美|日)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:台湾|台|TW|Taiwan|Tai|TPE|Taipei))((?!(?:港|韩|新|美|日)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -121,7 +124,7 @@ proxy-groups: #!replace
   - name: Japan
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))((?!(?:港|台|韩|新|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))((?!(?:港|台|韩|新|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -129,7 +132,7 @@ proxy-groups: #!replace
   - name: Singapore
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:新加坡|坡|狮城|SG|SGP|SIN|Singapore))((?!(?:台|日|韩|深|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:新加坡|坡|狮城|SG|SGP|SIN|Singapore))((?!(?:台|日|韩|深|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -137,7 +140,7 @@ proxy-groups: #!replace
   - name: United States
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))((?!(?:港|台|韩|新|日)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))((?!(?:港|台|韩|新|日)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50

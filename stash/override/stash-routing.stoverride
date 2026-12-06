@@ -38,6 +38,29 @@ desc: |-
 category: 'self-conf'
 
 # ════════════════════════════════════════════════════════════════════════════
+#  0. 自有节点（与订阅节点并存）
+# ════════════════════════════════════════════════════════════════════════════
+#
+#  ⚠️ 这里**故意不写 `#!replace`**（其余数组段都写）。
+#     Stash 覆写对数组的默认行为是「插入到原数组**前面**」（官方〈覆写配置〉合并规则），
+#     正是我们要的：订阅的机场节点原样保留，Tailscale 排在它们之前。
+#     若写 `#!replace`，订阅的 proxies 会被整段清空 —— 只剩这一个节点，直接断网。
+#
+#  Tailscale（官方〈协议类型〉：iOS/tvOS 3.4+ · macOS 4.2+）
+#    · 不填 auth-key ⇒ 首次在「代理列表 → 该节点菜单 → Tailscale 页面 → 开始认证」
+#      完成交互登录，授权页在浏览器打开，返回后状态自动刷新。已认证过的节点不必再登。
+#    · 想免交互可在 Tailscale 后台生成 Auth key 填 auth-key（多节点共用需勾 Reusable）。
+#    · auto-route 默认开启：Tailnet 的 MagicDNS 后缀与各 Peer 的 v4/v6 地址会自动
+#      交给本节点，且**优先于 rules** —— 访问 tailnet 内设备无需另写规则。
+#      若要完全由自己的规则决定，加 `auto-route-disabled: true`。
+#    · 本机与 tailnet 之间是「访问内网」，不是「翻墙出口」：它不进 Smart / 倍率档，
+#      见下方各 include-all 组 filter 里对 `Tailscale` 的排除。
+
+proxies:
+  - name: Tailscale
+    type: tailscale
+
+# ════════════════════════════════════════════════════════════════════════════
 #  1. 策略组（25 个）
 # ════════════════════════════════════════════════════════════════════════════
 #
@@ -98,7 +121,7 @@ proxy-groups: #!replace
     type: url-test
     hidden: true
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:^|[^\d.])(0\.\d*[1-9]))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])(0\.\d*[1-9]))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -108,7 +131,7 @@ proxy-groups: #!replace
     hidden: true
     include-all: true
     # 两个负向断言：既不是低倍率、也不是高倍率 ⇒ 无倍率标记
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?!.*(?:^|[^\d.])(0\.\d*[1-9]))(?!.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?!.*(?:^|[^\d.])(0\.\d*[1-9]))(?!.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -118,7 +141,7 @@ proxy-groups: #!replace
     hidden: true
     include-all: true
     # 高倍率必须紧跟倍率单位（倍/倍率/x/X/*），否则会把序号「香港 09」误判成高倍率
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -210,7 +233,7 @@ proxy-groups: #!replace
   - name: Hong Kong
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:香港|港|HK|Hong))((?!(?:台|日|韩|新|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:香港|港|HK|Hong))((?!(?:台|日|韩|新|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -219,7 +242,7 @@ proxy-groups: #!replace
   - name: Taiwan
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:台湾|台|TW|Taiwan|Tai|TPE|Taipei))((?!(?:港|韩|新|美|日)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:台湾|台|TW|Taiwan|Tai|TPE|Taipei))((?!(?:港|韩|新|美|日)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -230,7 +253,7 @@ proxy-groups: #!replace
     include-all: true
     # 正向词含机场三字码与城市名：否则「东京 01」「NRT 03」这类节点
     # 既进不了日本组、又被 Other Regions 排除 ⇒ 无组可归。
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))((?!(?:港|台|韩|新|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))((?!(?:港|台|韩|新|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -239,7 +262,7 @@ proxy-groups: #!replace
   - name: Singapore
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:新加坡|坡|狮城|SG|SGP|SIN|Singapore))((?!(?:台|日|韩|深|美)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:新加坡|坡|狮城|SG|SGP|SIN|Singapore))((?!(?:台|日|韩|深|美)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -249,7 +272,7 @@ proxy-groups: #!replace
     type: url-test
     include-all: true
     # 同上：补美国城市名与机场三字码，避免「LAX 02」「硅谷 03」无组可归。
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB))(?=.*(?:美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))((?!(?:港|台|韩|新|日)).)*$'
+    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))((?!(?:港|台|韩|新|日)).)*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50

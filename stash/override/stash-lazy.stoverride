@@ -31,6 +31,29 @@ desc: |-
 category: 'self-conf'
 
 # ════════════════════════════════════════════════════════════════════════════
+#  0. 自有节点（与订阅节点并存）
+# ════════════════════════════════════════════════════════════════════════════
+#
+#  ⚠️ 这里**故意不写 `#!replace`**（其余数组段都写）。
+#     Stash 覆写对数组的默认行为是「插入到原数组**前面**」（官方〈覆写配置〉合并规则），
+#     正是我们要的：订阅的机场节点原样保留，Tailscale 排在它们之前。
+#     若写 `#!replace`，订阅的 proxies 会被整段清空 —— 只剩这一个节点，直接断网。
+#
+#  Tailscale（官方〈协议类型〉：iOS/tvOS 3.4+ · macOS 4.2+）
+#    · 不填 auth-key ⇒ 首次在「代理列表 → 该节点菜单 → Tailscale 页面 → 开始认证」
+#      完成交互登录，授权页在浏览器打开，返回后状态自动刷新。已认证过的节点不必再登。
+#    · 想免交互可在 Tailscale 后台生成 Auth key 填 auth-key（多节点共用需勾 Reusable）。
+#    · auto-route 默认开启：Tailnet 的 MagicDNS 后缀与各 Peer 的 v4/v6 地址会自动
+#      交给本节点，且**优先于 rules** —— 访问 tailnet 内设备无需另写规则。
+#      若要完全由自己的规则决定，加 `auto-route-disabled: true`。
+#    · 本机与 tailnet 之间是「访问内网」，不是「翻墙出口」：它不进 Smart / 倍率档，
+#      见下方各 include-all 组 filter 里对 `Tailscale` 的排除。
+
+proxies:
+  - name: Tailscale
+    type: tailscale
+
+# ════════════════════════════════════════════════════════════════════════════
 #  1. 策略组（3 个）
 # ════════════════════════════════════════════════════════════════════════════
 #
@@ -47,7 +70,7 @@ proxy-groups: #!replace
     #   · 机场信息节点（剩余流量 / 套餐到期 / 官网 …）—— 不可用，会污染测速池
     # ⚠️ mihomo 侧用独立的 `exclude-filter` 键；**Stash 没有这个键**，
     #    故把两组词合并成一条 filter 的负向断言。效果等价。
-    filter: '(?i)^(?!.*(?:直连|DIRECT|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
+    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -58,7 +81,7 @@ proxy-groups: #!replace
     # 默认随 Proxy；也可在面板上钉死某个节点
     proxies: [Proxy]
     include-all: true
-    filter: '(?i)^(?!.*(?:直连|DIRECT|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
+    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/grok.png
 
   - name: AD

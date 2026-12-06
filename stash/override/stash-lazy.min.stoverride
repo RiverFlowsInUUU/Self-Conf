@@ -4,11 +4,14 @@ desc: |-
   只做防泄露 + 广告拦截 + AI 分流，省心优先。
   适用于任意 Stash 订阅 —— 节点自动并入各组，无需填写订阅地址。
 category: 'self-conf'
+proxies:
+  - name: Tailscale
+    type: tailscale
 proxy-groups: #!replace
   - name: Proxy
     type: url-test
     include-all: true
-    filter: '(?i)^(?!.*(?:直连|DIRECT|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
+    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -17,7 +20,7 @@ proxy-groups: #!replace
     type: select
     proxies: [Proxy]
     include-all: true
-    filter: '(?i)^(?!.*(?:直连|DIRECT|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
+    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/grok.png
   - name: AD
     type: select

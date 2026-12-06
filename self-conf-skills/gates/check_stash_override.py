@@ -67,6 +67,11 @@ BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GL
 # ⚠️ 分流版是 **25 组**（不是 22）—— 它与 `clash/profiles/routing.yaml` 的**静态形态**
 #    对齐，用的是「倍率三档」结构（Smart → Low Mult./Auto/High Mult.），
 #    而 mihomo 覆写脚本做不到分档、只有 22 组。两者差的就是那 3 个倍率子组。
+# 数组段里**必须前置插入**的键（唯一例外）：覆写用它「追加自有节点」。
+# 与其余数组相反 —— 其余数组是要替换订阅内容，这一项是要与订阅内容并存。
+# 出处：官方〈覆写配置〉合并规则（数组默认插入到原数组前面 / `#!append` 追加到后面）。
+APPEND_ONLY_ARRAYS = {"proxies"}
+
 FILES = {
     "stash/override/stash-routing.stoverride": (25, 24, 26),
     "stash/override/stash-lazy.stoverride": (3, 10, 13),
@@ -101,9 +106,17 @@ def main():
             continue
         ok.append("%s YAML 可解析" % rel)
 
-        # ② 数组键必须 #!replace
+        # ② 数组键的修饰符与它的意图必须一致
         for key in [k for k, v in d.items() if isinstance(v, list)]:
-            if has_replace(raw, key):
+            if key in APPEND_ONLY_ARRAYS:
+                # 反向断言：这一项**必须**前置插入，写了 #!replace 就断网
+                if has_replace(raw, key):
+                    bad.append("%s 的 `%s` 写了 `#!replace` —— 它是「追加自有节点」，"
+                               "一旦 replace 会把订阅节点整段清空（只剩自有节点，直接断网）。"
+                               "去掉修饰符即恢复前置插入" % (rel, key))
+                else:
+                    ok.append("%s `%s` 前置插入（与订阅节点并存）" % (rel, key))
+            elif has_replace(raw, key):
                 ok.append("%s `%s: #!replace`" % (rel, key))
             else:
                 bad.append("%s 的 `%s` 没写 `#!replace` —— Stash 覆写对数组默认是"
