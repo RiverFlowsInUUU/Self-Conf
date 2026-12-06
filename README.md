@@ -42,6 +42,9 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 键名机制不同，`respect-rules` 静默失效，DNS 直连境外，解析超时。
 请用上表两份 `.stoverride`。
 
+🕊️ **Tailscale（可选，默认关闭）**：Surge / Egern / mihomo 三端配置里都附了一段**注释掉**的 Tailscale 节点示例（mihomo 是 `ENABLE_TAILSCALE = false` 开关），Stash 见其文档。
+不用它的人完全无感；要用时按各 profile 的注释提示开启（Egern 需 **2.21.0+**，字段以 App 实际导出为准）。
+
 ## 🧭 井然有序
 
 🗂️ 各司其职。各安其序。无隙可乘。
