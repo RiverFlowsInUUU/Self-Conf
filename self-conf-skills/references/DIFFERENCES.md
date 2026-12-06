@@ -65,7 +65,7 @@
 
 典型：mihomo 侧 `Smart` 的倍率三档**只存在于静态模板**，覆写脚本做不到
 （脚本在订阅加载时执行一次，看不到 provider 节点名）⇒ `check_script_sync.py`
-把它列为**已知差异**，打印提醒但**不判负**。**不要去"修"它。**
+把它列为**已知差异**，打印提醒但**不判负**。**不要去“修”它。**
 
 ### ③ 「三内核」是内核计数，不含 Stash
 
@@ -86,7 +86,7 @@
 
 ⇒ 「为什么脚本做不到」的完整推导见 [`profiles/clash.md`](./profiles/clash.md) §7.2。
 
-> ⚠️ **OpenClash（Smart 内核）另说**：它的 `SMART_POLICY_PRIORITY` / `policy-priority` 系数**方向与 Surge 相反** —— 作者确认「<1 降低优先级、>1 提高优先级」，而 Surge 是「<1 提高、>1 降低」。**系数不能照抄**（会把"优待低倍率"变成"惩罚"）。本仓给了 OpenClash 专用的 mihomo 分流配置 [`openclash/routing.yaml`](../../openclash/routing.yaml)（与 mihomo 分流一致，仅 Smart/地区组换成真 `smart`+权重、去掉倍率分档；系数已按 OpenClash 方向写，需真机标定）。
+> ⚠️ **OpenClash（Smart 内核）另说**：它的 `SMART_POLICY_PRIORITY` / `policy-priority` 系数**方向与 Surge 相反** —— 作者确认「<1 降低优先级、>1 提高优先级」，而 Surge 是「<1 提高、>1 降低」。**系数不能照抄**（会把“优待低倍率”变成“惩罚”）。本仓给了 OpenClash 专用的 mihomo 分流配置 [`openclash/routing.yaml`](../../openclash/routing.yaml)（与 mihomo 分流一致，仅 Smart/地区组换成真 `smart`+权重、去掉倍率分档；系数已按 OpenClash 方向写，需真机标定）。
 
 ### 3.2 节点入组：四个键名，三种机制
 

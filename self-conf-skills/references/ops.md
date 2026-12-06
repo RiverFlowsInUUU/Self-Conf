@@ -17,7 +17,7 @@
 | # | 规矩 | 落点 |
 |:-:|:-----|:-----|
 | 1 | **固定名四件**：每侧现役只有 `routing` / `lazy` × 完整版 / `.min` 共四件，订阅地址不随版本改名 | 三侧一致，见 §6.1 |
-| 2 | **`.min` 不手工编辑**：它是"同一份配置去掉注释"，漂了肉眼看不出来 | Surge / Egern → `make_min.py`；mihomo → `build_profiles.py`（见下表） |
+| 2 | **`.min` 不手工编辑**：它是“同一份配置去掉注释”，漂了肉眼看不出来 | Surge / Egern → `make_min.py`；mihomo → `build_profiles.py`（见下表） |
 | 3 | **改完跑全套闸门**：`python self-conf-skills/gates/verify_all.py`（全套闸门（含 mihomo 相关）） | §6.2 动线⑤ |
 | 4 | **不提交真实地址 / 凭据 / token** | `check_secrets.py` 两份都跑（跨内核版 + mihomo 版，见「两份 secrets 扫描」） |
 | 5 | **改配置去适配判据，不是改判据去适配配置** | 本篇「判据脚本的纪律」 |
@@ -30,7 +30,7 @@
 | Egern | `egern/profiles/{routing,lazy}.yaml` + `.min.yaml` | 同左 | 完整版 `.yaml`（手工维护） |
 | mihomo | `clash/profiles/{routing,lazy}.yaml` + `.min.yaml` | `self-conf-skills/run/clash/build_profiles.py` | **`clash/override/*.js`**（脚本才是真源） |
 
-> ⚠️ mihomo 那一行的"配置真源"是三侧里唯一的例外：Surge / Egern 改**完整版**，
+> ⚠️ mihomo 那一行的“配置真源”是三侧里唯一的例外：Surge / Egern 改**完整版**，
 > mihomo 改**覆写脚本**、再由脚本生成静态 profile（见本篇「mihomo 操作」）。别把两侧的习惯带过去 ——
 > 手工改 `clash/profiles/*.yaml` 会被下一次重生成整份覆盖（§5.3）。
 >
@@ -61,13 +61,13 @@ Surge 的 `.conf` 按节组织，模板里与防泄露相关的节：
 
 | 键 | 堵哪 | 注意 |
 |:---|:-----|:-----|
-| `dns-server` | 引导与连通性测试用的本地上游 | 全 IP 字面量，不放 `system`。不要删它来"减少解析面"：删了 Surge 会用系统 DNS（运营商下发），正是出口 ① |
+| `dns-server` | 引导与连通性测试用的本地上游 | 全 IP 字面量，不放 `system`。不要删它来“减少解析面”：删了 Surge 会用系统 DNS（运营商下发），正是出口 ① |
 | `encrypted-dns-server` | 日常解析走加密通道 | 端点尽量 IP 字面量；保留的 2 个主机名端点已用 `# audit-waive:` 记录豁免与理由 |
 | `hijack-dns` | 旁路设备（出口 ②） | 模板列出最常见的境外解析器地址把它们收进本地；想一网打尽可写 `hijack-dns = *`（有取舍，见 `profiles/<内核>.md` 的「逐键语义」 §10.3） |
-| `encrypted-dns-follow-outbound-mode` | 防止"出站走代理、解析也跟着出境"的意外 | 模板显式设 `false`，理由在 `profiles/<内核>.md` 的「逐键语义」 |
+| `encrypted-dns-follow-outbound-mode` | 防止“出站走代理、解析也跟着出境”的意外 | 模板显式设 `false`，理由在 `profiles/<内核>.md` 的「逐键语义」 |
 | `use-local-host-item-for-proxy` | 防止本地 hosts 条目污染代理侧解析 | 理由在 `profiles/<内核>.md` 的「逐键语义」 |
 | `always-real-ip` | Fake-IP 模式下游戏机 / NTP / STUN 拿到假 IP | 是功能清单，不是可选装饰。里面的主机名应能被 `[Rule]` 域名规则接住，`check_surge_dns.py` 第 11 项专查这条 |
-| `internet-test-url` / `proxy-test-url` | — | 性能探针，不是泄露通道：前者国内 204（测"能不能上网"），后者保持境外 `gstatic.com`（`smart` 打分要含国际段才是真实路径）。把后者"为防泄露"改成国内是典型的原则误套用，见 `profiles/<内核>.md` 的「逐键语义」 §16 |
+| `internet-test-url` / `proxy-test-url` | — | 性能探针，不是泄露通道：前者国内 204（测“能不能上网”），后者保持境外 `gstatic.com`（`smart` 打分要含国际段才是真实路径）。把后者“为防泄露”改成国内是典型的原则误套用，见 `profiles/<内核>.md` 的「逐键语义」 §16 |
 
 > **注意**　`# audit-waive: <编号> <理由>` 是有语义的注释，审计器真的会读它。删掉那行，读数立刻从「已豁免」变「HIGH/MEDIUM」；同文件内编号不重复。
 
@@ -75,7 +75,7 @@ Surge 的 `.conf` 按节组织，模板里与防泄露相关的节：
 
 模板里广告拦截有两条清单：白名单 guard 在前、拦截在后。关键约束：
 
-> **注意**　两条拦截清单都**不得**带 `pre-matching`（2026-10-27 起）。它把规则抽到"所有其它规则之前"求值，于是整个越过上面那条白名单 —— 而白名单里那 42 条是功能域（微信登录 `apd-pcdnwx*`、极光推送 `jpush.cn` 及其子域等），被误杀的表现是"推送收不到、微信登录转圈"。逐条清单见姊妹仓 `RFU-Rules` 的 `OVERLAP.md`。代价是广告从 DNS 阶段拒答退回**连接阶段拦截**。
+> **注意**　两条拦截清单都**不得**带 `pre-matching`（2026-10-27 起）。它把规则抽到“所有其它规则之前”求值，于是整个越过上面那条白名单 —— 而白名单里那 42 条是功能域（微信登录 `apd-pcdnwx*`、极光推送 `jpush.cn` 及其子域等），被误杀的表现是“推送收不到、微信登录转圈”。逐条清单见姊妹仓 `RFU-Rules` 的 `OVERLAP.md`。代价是广告从 DNS 阶段拒答退回**连接阶段拦截**。
 
 所以链路是刻意的分层：拦截规则写字面量 `REJECT`，旁边 `AD` 组作为独立手动开关，不被任何规则引用，职责是给人工干预留入口——成员只有 `REJECT` 一个（分流版 Surge 的同位组另挂一个 `DIRECT` 兜底）。
 
@@ -111,7 +111,7 @@ Surge 的 `.conf` 按节组织，模板里与防泄露相关的节：
 2. 应用类规则必须排在 `direct.txt` 之前。否则域名恰好被国内清单收录的应用会被直连接走 —— 实测：`direct.txt` 收录了若干含 `github` 的域名（githubim.com / githubshare.com / hellogithub.com / kkgithub.com 等），`GitHub.list` 的 `DOMAIN-KEYWORD,github` 本可兜住它们，排到后面就分流失效。（`github.com` 本身**不在** `direct.txt` 里；该条现直指 `Proxy`。）
 3. `GEOIP` 必须带 `no-resolve`，且必须与 ⑤ 成对。见 [DNS 基础](./dns.md)。
 
-> **说明**　两版 `[Rule]` 都没有游戏机域名规则（`nintendo.net` 等只在 `always-real-ip` 里）—— 这些主机名照旧拿真实 IP，去向由常规规则链决定。别把"缺这三条"当 bug 来"修"。
+> **说明**　两版 `[Rule]` 都没有游戏机域名规则（`nintendo.net` 等只在 `always-real-ip` 里）—— 这些主机名照旧拿真实 IP，去向由常规规则链决定。别把“缺这三条”当 bug 来“修”。
 
 #### 3.5 分流版（`routing.conf`）要点
 
@@ -153,8 +153,8 @@ Hong Kong = smart, include-all-proxies=true, include-other-group="Airport", poli
 | 空地区组 | 节点名不含关键词则该组为空，指向它的规则会断流。导入后到面板确认 |
 | `Smart` 权重 = 低倍率优先 | 全部 smart 组（`Smart` + 6 个地区组）带**有序五档** `policy-priority`（0.01-0.09→0.1 / 0.1-0.4→0.15 / 0.5-0.9→0.5 优待；1.1-10 倍→2 惩罚）：默认出口优先落低倍率节点（省钱但可能稍慢），与 Egern 同值同序；不想要就把这项权重去掉 |
 | `https` 类型节点不支持 UDP 中继 | 别让承担 UDP 的组落到它们 |
-| Apple 无独立策略组 | 走 `Apple` 规则 → DIRECT；要"给 Apple 挑地区"得自己复制 select 组 |
-| 段内顺序 | 与 Egern 逐位对齐（维护纪律）；"先写引用别人的，后写被引用的"，Surge 允许前向引用 |
+| Apple 无独立策略组 | 走 `Apple` 规则 → DIRECT；要“给 Apple 挑地区”得自己复制 select 组 |
+| 段内顺序 | 与 Egern 逐位对齐（维护纪律）；“先写引用别人的，后写被引用的”，Surge 允许前向引用 |
 
 #### 3.6 你必须替换 / 可以删除的
 
@@ -170,9 +170,9 @@ Hong Kong = smart, include-all-proxies=true, include-other-group="Airport", poli
 - AI 分流（`AI` 组 + 对应规则）；
 - `AD` 组（反正不被规则引用）。
 
-不能删：`direct.txt` 规则、`GEOIP,CN`（连同 `no-resolve` 是一对）、白名单 guard。删任何一个都会立刻构成 [DNS 基础](./dns.md) 说的"只交一半"。
+不能删：`direct.txt` 规则、`GEOIP,CN`（连同 `no-resolve` 是一对）、白名单 guard。删任何一个都会立刻构成 [DNS 基础](./dns.md) 说的“只交一半”。
 
-改 `routing.conf` 想加新应用组：照 §3.5 的写法复制一个 `select, include-other-group="Proxy"` 组，把它的规则插在国内直连集之前，并给 `audit_routing_coverage.py` 加对应探针（期望值精确到组名，不许放宽成"不是 DIRECT 就行"）。
+改 `routing.conf` 想加新应用组：照 §3.5 的写法复制一个 `select, include-other-group="Proxy"` 组，把它的规则插在国内直连集之前，并给 `audit_routing_coverage.py` 加对应探针（期望值精确到组名，不许放宽成“不是 DIRECT 就行”）。
 
 #### 3.7 官方文档入口
 
@@ -199,29 +199,29 @@ Hong Kong = smart, include-all-proxies=true, include-other-group="Airport", poli
 
 Egern 的 YAML 顶层：`ipv6`、`vif_only`、`hijack_dns`、`geoip_db_url` / `asn_db_url`、两个延迟测试 URL、`real_ip_domains`、`default_proxy_group` 等。三条维护经验：
 
-1. 值恰好等于官方默认值的行是冗余（`routing_v2.1` 一次性删掉了五十多行这种）。读旧版看到它们，别当"定制"。
-2. 非默认值必须显式写，尤其 `vif_only: true`（官方只有一句"虚拟网接口模式，默认 false"，细节无法确认）。遇到"某些 App 不走代理"，它是第一个 A/B 候选，但别凭猜测替用户改。
+1. 值恰好等于官方默认值的行是冗余（`routing_v2.1` 一次性删掉了五十多行这种）。读旧版看到它们，别当“定制”。
+2. 非默认值必须显式写，尤其 `vif_only: true`（官方只有一句“虚拟网接口模式，默认 false”，细节无法确认）。遇到“某些 App 不走代理”，它是第一个 A/B 候选，但别凭猜测替用户改。
 3. `hijack_dns: ['*']` 接管 `:53` 并返回 Fake IP；`real_ip_domains`（`*.lan` / `*.local` / `*.push.apple.com`）让推送与内网发现拿真实 IP —— Fake IP 反而会让 APNs 异常。
-4. **例外（2026-09-29 定）**：两内核对齐面的显式声明键不适用第 1 条 —— `ipv6: false` 虽等于默认值也必须写，让"四份对拍"看文件即知、不用查各内核默认值；同类对齐面键若将来出现，照此办理。
+4. **例外（2026-09-29 定）**：两内核对齐面的显式声明键不适用第 1 条 —— `ipv6: false` 虽等于默认值也必须写，让“四份对拍”看文件即知、不用查各内核默认值；同类对齐面键若将来出现，照此办理。
 
 #### 4.2 `dns:` 段：五小节，一个原则
 
-原则一句话：`bootstrap` 唯一安全的形态是"永远不被触发"。逐节要点：
+原则一句话：`bootstrap` 唯一安全的形态是“永远不被触发”。逐节要点：
 
 | 小节 | 要点 |
 |:-----|:-----|
-| `bootstrap` | 全国内明文 IP，绝不写 `system`（等于把运营商接进回退链）。也别指望"换更好的 bootstrap IP"：实测换 IP 后泄露仍来自透明重定向 / 回退，机制见 [DNS 基础](./dns.md) 的泄露面各出口 |
+| `bootstrap` | 全国内明文 IP，绝不写 `system`（等于把运营商接进回退链）。也别指望“换更好的 bootstrap IP”：实测换 IP 后泄露仍来自透明重定向 / 回退，机制见 [DNS 基础](./dns.md) 的泄露面各出口 |
 | `upstreams` | `Domestic-DNS` 端点全部 IP 字面量（消灭 bootstrap 用途①）；「两家机构 × 两种协议」的冗余结构，同组并发竞速、全组失败才触发回退。`Foreign-DNS` 整组已注释保留：它必须经代理才可达，不能当兜底（启动期解析会掉进明文）。Quad9 教训：`https://9.9.9.9/dns-query` 静默失效（只提供 HTTP/3），`tls://9.9.9.9` 可用 |
 | `forward` | f10 起塌缩为纯兜底（指向 `Domestic-DNS`）—— 换订阅、换节点域名，本段一个字都不用改。两条兜底与一条等价的原因：value 单值 + 顺序求值，删任何一条行为不变（`audit_dns_forward.py` 可证） |
-| `proxy_nameservers` | 硬覆盖：一设就绕过 `forward`、强制直连、成为代理侧解析的唯一出口。"不设"本身也留了一条"未命中回退 Bootstrap"的明文分支 —— 模板最终选择显式设置 + 国内端点（它是强制直连的，境外解析器在国内线路不可达）。排障口诀：节点连不上，第一件事注释掉这个列表 |
-| `hosts` / `block_ips` | `hosts` 是"端点写主机名"时代的补救，端点全 IP 后无引用点、已删；`block_ips` 丢弃空路由式污染应答，刻意不含私网段，免误伤内网 |
+| `proxy_nameservers` | 硬覆盖：一设就绕过 `forward`、强制直连、成为代理侧解析的唯一出口。“不设”本身也留了一条“未命中回退 Bootstrap”的明文分支 —— 模板最终选择显式设置 + 国内端点（它是强制直连的，境外解析器在国内线路不可达）。排障口诀：节点连不上，第一件事注释掉这个列表 |
+| `hosts` / `block_ips` | `hosts` 是“端点写主机名”时代的补救，端点全 IP 后无引用点、已删；`block_ips` 丢弃空路由式污染应答，刻意不含私网段，免误伤内网 |
 
 已知代价（完整版见 `profiles/<内核>.md` 的「逐键语义」 的取舍节）：设置了 `proxy_nameservers` + 兜底国内组，需要本地解析的境外域名会拿到国内答案，实际影响面仅限 `DIRECT` 域名。审计里那两条 `LOW`（一条是 `proxy_nameservers` 成为代理侧解析唯一出口，一条是 `forward` 兜底指向国内组）就是它 —— 是取舍，不是缺陷。
 
 #### 4.3 `proxies:` 与节点形态
 
 - 分流版模板 `proxies` **为空**（节点全来自订阅，2026-10-06 起）；懒人版模板带 2 条占位节点（`Node-A` / `Node-B`），`server` 都写成 IP 字面量。
-- 自己填节点时，`server` 能写 IP 就写 IP：写域名必然产生一次"本机 + 直连 + 明文"解析（代理还没通）。这是从根上消除节点域名解析面的唯一办法；中转 `prev_hop` 同理，且无需为节点域名改 `forward`。
+- 自己填节点时，`server` 能写 IP 就写 IP：写域名必然产生一次“本机 + 直连 + 明文”解析（代理还没通）。这是从根上消除节点域名解析面的唯一办法；中转 `prev_hop` 同理，且无需为节点域名改 `forward`。
 
 #### 4.4 `policy_groups:`：四类组与三个易踩的坑
 
@@ -240,19 +240,19 @@ Egern 的 YAML 顶层：`ipv6`、`vif_only`、`hijack_dns`、`geoip_db_url` / `a
 | 段 | 内容 | 要点 |
 |:--:|:-----|:-----|
 | A | DNS 端点固定路由 | 已整体移除。端点全是 IP 字面量，解析器直接以 IP 访问，不需要在 `rules` 里钉。只有你自己把 DNS 端点写成主机名时，才需要补一条 `DIRECT` 路由，否则它落 `default → Proxy` |
-| B | 白名单 guard → 广告 → 内网 → 各应用规则集 | 顺序即优先级；`Proxy.list` 类"默认 `disabled: true`"的规则由 `Final` 兜底；AI 规则集 URL 钉 commit 防上游漂移；每条 `rule_set` 各自带 `update_interval`（现值两侧统一钉 `604800`，别只写第一条） |
+| B | 白名单 guard → 广告 → 内网 → 各应用规则集 | 顺序即优先级；`Proxy.list` 类“默认 `disabled: true`”的规则由 `Final` 兜底；AI 规则集 URL 钉 commit 防上游漂移；每条 `rule_set` 各自带 `update_interval`（现值两侧统一钉 `604800`，别只写第一条） |
 | C | Apple（`apple.txt`）→ `direct.txt` → `.cn` 后缀 → `geoip: CN` + `no_resolve` | 这就是 [成对交付篇的判据 A+B](./dns.md) 在本内核的落点：`geoip` 带 `no_resolve` 后不匹配域名，国内域名直连完全依赖 `direct.txt` 那条纯域名规则集，动一条必须看另一条。Apple 那条 2026-10-04 起引零 IP 的 `apple.txt`（与 `direct.txt` 同仓库同 release）；此前是 `Apple_All_No_Resolve.list` —— 它的**原版**藏 13 条裸 IP、会强制解析，所以当时必须锁定 `No_Resolve` 变体 |
 | D | `default: {name: Final, policy: Proxy}` | 未命中走代理，由节点远程解析、不经过 `dns` 段 —— 日志里的 `default → Final → Proxy` 是正常决策，不是泄露。`lazy` 没有 `Final` 这层组，`policy` 直写 `Proxy`；`name: Final` 只是日志标签 |
 
 > **注意**　`no_resolve` 有三层，写之前先确认自己在哪一层：规则级（`geoip` / `ip_cidr` 的 `no_resolve`）、`rule_set` 级（在这里写不生效，这是坑）、条目级（`.list` 每条自带的 `,no-resolve`）。
 
-`default_proxy_group: Proxy` 不是兜底：官方定义是"添加代理时自动加入的策略组"。改它不换出口，删它则手动新加的节点不进组。Egern 只有一条兜底通路，就是 `rules` 末尾的 `default`。
+`default_proxy_group: Proxy` 不是兜底：官方定义是“添加代理时自动加入的策略组”。改它不换出口，删它则手动新加的节点不进组。Egern 只有一条兜底通路，就是 `rules` 末尾的 `default`。
 
 #### 4.6 分流顺序与应用组默认出口
 
 逐位匹配顺序表直接读 [`routing.yaml`](../../egern/profiles/routing.yaml) 的 `rules:` 段注释。
 两条与 Surge 侧共同的铁律同样成立：应用规则必须排在 `direct.txt` 之前；具体的在前、兜底在后。
-应用组的 `policies` 里只有 `Proxy` 一项（+ `flatten`）—— 这是设计，不是"忘了加地区"；想固定地区，改首位即可。
+应用组的 `policies` 里只有 `Proxy` 一项（+ `flatten`）—— 这是设计，不是“忘了加地区”；想固定地区，改首位即可。
 
 #### 4.7 必须替换与环境
 
@@ -274,7 +274,7 @@ python self-conf-skills/gates/egern/check_egern_dns.py egern/profiles/lazy.yaml 
 ```
 
 判据逐项见 `self-conf-skills/gates/egern/check_egern_dns.py` 头注。
-最后在目标链路（尤其蜂窝）跑一次 leak test，并先写下"哪台设备、哪条链路、谁的 DNS" —— 混链路会让整轮结论作废。
+最后在目标链路（尤其蜂窝）跑一次 leak test，并先写下“哪台设备、哪条链路、谁的 DNS” —— 混链路会让整轮结论作废。
 
 #### 相关页面
 
@@ -359,7 +359,7 @@ clash/
 
 #### 5.3 不要手工改 `profiles/*.yaml`
 
-`clash/profiles/` 四件全部由 `build_profiles.py` 生成，头注里也写了"请勿手工编辑"。两条理由，都不是理论：
+`clash/profiles/` 四件全部由 `build_profiles.py` 生成，头注里也写了“请勿手工编辑”。两条理由，都不是理论：
 
 1. **手工改会被整份覆盖** —— 下次跑脚本，`open(fp, "w")` 覆盖写，你的改动无声消失；
 2. **更糟的是追加写会堆叠** —— 本仓**真踩过**：此前靠临时脚本手工重生成，
@@ -374,7 +374,7 @@ clash/
   `proxy-providers` 与 `tun` 必须存在。
 
 > ⚠️ **每次手工改过 profile 之后**，跑 `python self-conf-skills/run/clash/build_profiles.py --check`
-> 确认生成器认为"已是最新" —— 若它说"已过期"，说明有改动没回灌进脚本，
+> 确认生成器认为“已是最新” —— 若它说“已过期”，说明有改动没回灌进脚本，
 > 要么把改动搬进 `override/*.js` 重生成，要么接受下次重生成时被覆盖。
 
 #### 5.4 规则集：改 `.list` 真源，再生成 `.yaml`
@@ -422,8 +422,8 @@ python self-conf-skills/gates/clash/check_remote_urls.py          # 慢，按需
 当前基线（2026-10-07 实测）：`check_clash_dns.py` 分流版 **0 high / 0 medium / 7 LOW / 21 OK**，
 懒人版 **0 high / 0 medium / 2 LOW / 21 OK**；`check_structure.py` 四份 profile 全绿。
 
-那些 **LOW 是取舍，不是缺陷**，别去"修"它们：分流版 `proxy-server-nameserver` / `direct-nameserver`
-的国内端点写的是主机名（`doh.18bit.cn` / `dns.alidns.com`）⇒ 引导期明文解析一次，信号弱（只带出"本机在用哪个 DoH"）；
+那些 **LOW 是取舍，不是缺陷**，别去“修”它们：分流版 `proxy-server-nameserver` / `direct-nameserver`
+的国内端点写的是主机名（`doh.18bit.cn` / `dns.alidns.com`）⇒ 引导期明文解析一次，信号弱（只带出“本机在用哪个 DoH”）；
 `dns-hijack: any:53` 未接管 TCP:53（不写协议前缀时默认 `udp://`，明文 TCP 查询在现代客户端罕见）；
 5 个 `classical` 规则集内容无法静态判定（本仓自托管的 `rules/*.list` 实测 0 条 IP 条目）；
 `fallback-filter.geoip: true` 是双倍延迟、不是泄露。**改它们之前先问一句"我真的需要吗"**（懒人版干脆不开 `fallback` 就是同一个判断）。
@@ -450,7 +450,7 @@ python self-conf-skills/gates/clash/check_remote_urls.py          # 慢，按需
 2. **`proxy-providers` 只属于静态 profile。** 脚本用 `include-all` 直接吃节点，不需要订阅槽位；
    但静态 profile **必须有** `proxy-providers.Airport`（用户导入后要靠它填自己的订阅地址）。
    同样踩过：重建时把它丢了，而头注还让用户去改 `proxy-providers.Airport.url` ⇒ 用户无从下手。
-3. **`Smart` 三档必须"接上"**，不只是"声明"。三个子组的定义有了、`Smart.proxies` 仍写 `["DIRECT"]`
+3. **`Smart` 三档必须“接上“**，不只是”声明”。三个子组的定义有了、`Smart.proxies` 仍写 `["DIRECT"]`
    的话，三档形同虚设 —— 声明了却没连，比不声明更隐蔽。`build_profiles.py` 的自检会抓这一条。
 
 > 📌 一句话记法：**脚本不生成的字段只有 `proxy-providers` 与 `tun` 两个，生成时必须从静态版继承。**
@@ -467,7 +467,7 @@ python self-conf-skills/gates/clash/check_remote_urls.py          # 慢，按需
   `build_profiles.py` 另需 **node**（跑 `override/*.js` 取输出）。
 - 从**仓库根**调用门禁。四个 clash 门禁的 `_default_root` 都是「当前工作目录 → 逐级向上 + `/clash`」，
   找到同时含 `profiles/` 与 `override/` 的目录为止 —— CWD 优先是刻意设计
-  （CI 上基于 `__file__` 探测会算错目录，报"缺文件"而本地全过）。
+  （CI 上基于 `__file__` 探测会算错目录，报“缺文件”而本地全过）。
 
 #### 5.8 改完之后
 
@@ -481,7 +481,7 @@ python self-conf-skills/gates/verify_all.py                       # 全套闸门
 python self-conf-skills/gates/clash/check_remote_urls.py          # 慢，联网，按需
 ```
 
-最后在目标链路（尤其蜂窝）跑一次 leak test，并先写下"哪台设备、哪条链路、谁的 DNS" ——
+最后在目标链路（尤其蜂窝）跑一次 leak test，并先写下“哪台设备、哪条链路、谁的 DNS” ——
 混链路会让整轮结论作废（[故障排查 · FAQ](./pitfalls.md) §7.0）。
 判据逐项见 `self-conf-skills/gates/clash/check_clash_dns.py` 头注与
 [`gates.md`](./gates.md) §4–§8。
@@ -496,7 +496,7 @@ python self-conf-skills/gates/clash/check_remote_urls.py          # 慢，联网
 两者互不可替代：mihomo 版能扫 **`.js`**（脚本里也有订阅 URL），跨内核版带禁串黑名单。
 **改名合并会同时丢掉两边的判据。**
 
-> ⚠️ **各内核的"常识"不同**：`198.18.0.1` 是 mihomo 的 `fake-ip-range`（`198.18.0.1/16`，
+> ⚠️ **各内核的“常识”不同**：`198.18.0.1` 是 mihomo 的 `fake-ip-range`（`198.18.0.1/16`，
 > RFC 6815 保留段），但 Surge / Egern 侧的 secrets 扫描不认识它 —— 整合时已加入 `DOC_NETS` 白名单。
 > 这类分歧必须在整合层处理，不能指望某一侧的脚本天然认识另一侧的合法值。
 
@@ -534,7 +534,7 @@ mihomo 静态 profile **由脚本生成**（`build_profiles.py`），也带 `#! 
 
 ### 日常维护
 
-面向"改这份配置的人"：改哪里、怎么升版、怎么同步、怎么记录。
+面向“改这份配置的人”：改哪里、怎么升版、怎么同步、怎么记录。
 仓库级红线（节点不提交真实值等）见根 [`SECURITY.md`](../../SECURITY.md)，本章不重复其条文，只讲操作动线。
 ⚠️ 本章版本号与 Release 各节（§6.1、§6.9）三内核通用；mihomo 侧的生成物特性见 §5.10。
 
@@ -548,7 +548,7 @@ mihomo 静态 profile **由脚本生成**（`build_profiles.py`），也带 `#! 
 - **一天一版**：同一个自然日内同一产品线只升一次号；当天后续改动沿用同号。
   ⚠️ 此条**靠纪律**，仓内无归档可判，也没有专门的节奏判据（改革前有 V7 断言，
   那依赖已删除的归档快照；**现在没有机器守它**）。
-- 因此：任何文档、脚本、README 里出现的"带版本号的订阅 URL"都是错的
+- 因此：任何文档、脚本、README 里出现的“带版本号的订阅 URL”都是错的
   （Release 资产 URL 例外，那是钉版快照）。
 - **仓内不保留历史版本** —— 要看历史用 `git log`，要下载历史版本去 Releases。
 
@@ -690,11 +690,11 @@ grep -rn "| Surge " self-conf-skills/references/ README.md SECURITY.md
 
 > **建议**　`make_min.py` 默认只出计划不写盘，`--apply` 才动文件 —— 先读计划再落盘是刻意设计。
 
-#### 6.3 DNS 段是"一份内容、四张脸"
+#### 6.3 DNS 段是“一份内容、四张脸”
 
 `lazy` / `routing` × 完整版 / `.min` 共四份，DNS 相关键保持逐字一致（维护纪律，无自动判据）。
 
-操作含义只有一条：改 DNS 段 = 一次改全套，闸门负责抓漏。想只给某一版加一条防泄露键，先问它为什么不是四条都要 —— 答案是"是"的才动手。
+操作含义只有一条：改 DNS 段 = 一次改全套，闸门负责抓漏。想只给某一版加一条防泄露键，先问它为什么不是四条都要 —— 答案是“是”的才动手。
 
 #### 6.4 换设备与双端一致
 
@@ -704,7 +704,7 @@ grep -rn "| Surge " self-conf-skills/references/ README.md SECURITY.md
 python self-conf-skills/gates/check_portability.py
 ```
 
-`check_portability.py` 逐条比对"两份拷贝是否等价"（规则清单现算，直接看脚本输出）。
+`check_portability.py` 逐条比对“两份拷贝是否等价”（规则清单现算，直接看脚本输出）。
 
 换机常见坑：行尾（本仓 `.gitattributes` 统一 `text=auto eol=lf`，不要动任何人的 git config）、编码（脚本内部已钉 UTF-8 输出）、路径分隔符（拼接一律用 `/`）。
 
@@ -724,7 +724,7 @@ git rev-parse --is-shallow-repository   # 自查：应输出 false
 
 | 判据 | 浅克隆下的表现 | 机理 |
 |:--|:--|:--|
-| `check_version_cadence.py`（一天一版） | **假红**（exit 1） | 浅克隆的**根提交**本身是完整快照，其头注已含旧版本号，却被判据当成"当日升到该号" ⇒ 与当日真实的升号撞成"同日升 2 个号" |
+| `check_version_cadence.py`（一天一版） | **假红**（exit 1） | 浅克隆的**根提交**本身是完整快照，其头注已含旧版本号，却被判据当成“当日升到该号”⇒与当日真实的升号撞成“同日升 2 个号” |
 | `check_releases.py` R6b（防漏发） | **静默判绿**（假阴性，更危险） | tag 指向的 commit 对象在浅克隆里不存在 ⇒ `git diff` 抛 `Invalid revision range`，而该处 `except` 把异常吞成"无变动" ⇒ 判绿 |
 
 **实测（2026-10-10）**：
@@ -734,7 +734,7 @@ git rev-parse --is-shallow-repository   # 自查：应输出 false
   **不同天，完全合规**。
 - R6b：同一提交**本地绿、CI 红**；反之在浅克隆下故意改 profile 不发版，
   旧实现仍**静默判绿**（该缺陷本身已修，见 §6.9 与 gates.md §10.2.1，
-  但"不得浅克隆"这条纪律对其它依赖日期的场景仍然成立）。
+  但“不得浅克隆”这条纪律对其它依赖日期的场景仍然成立）。
 
 ⚠️ **CI 不受影响**（`.github/workflows/ci.yml` 固定 `fetch-depth: 0`）——
 本条纪律管的是**本地与人工审查**场景：本地判据报红/报绿而 CI 结论相反时，
@@ -742,7 +742,7 @@ git rev-parse --is-shallow-repository   # 自查：应输出 false
 
 #### 6.6 精简配置（给自己瘦身）
 
-不要另开第三份配置 —— 历史教训是"同一件事写在两个地方，早晚会只改一处"（`v0` / `v1` 分叉就是这么砍掉的）。在你要用的那份上直接删，按收益排序：
+不要另开第三份配置 —— 历史教训是“同一件事写在两个地方，早晚会只改一处”（`v0` / `v1` 分叉就是这么砍掉的）。在你要用的那份上直接删，按收益排序：
 
 | 可删 | 备注 |
 |:-----|:-----|
@@ -765,9 +765,9 @@ git rev-parse --is-shallow-repository   # 自查：应输出 false
 
 #### 6.8 判据脚本的纪律
 
-日常维护的正确姿势是：改配置与文档去适配判据，而不是改判据去适配配置。确实证明判据本身错了才动它，改动时写清"哪个反例会漏判、改后能抓住什么"。
+日常维护的正确姿势是：改配置与文档去适配判据，而不是改判据去适配配置。确实证明判据本身错了才动它，改动时写清“哪个反例会漏判、改后能抓住什么”。
 
-**跑判据前先确认它的前置条件 —— 缺前置时的"红"不是缺陷，是噪声。** 两类最容易踩：
+**跑判据前先确认它的前置条件 —— 缺前置时的“红”不是缺陷，是噪声。** 两类最容易踩：
 
 | 判据 | 前置条件 | 缺了会怎样 |
 |:-----|:---------|:-----------|
@@ -831,15 +831,15 @@ git rev-parse --is-shallow-repository   # 自查：应输出 false
 | `clash/weigh_ruleset.py` | 规则集体量/权重测算 | 评估规则集时 |
 | `egern/probe_doh.py` · `probe_dns_endpoints.py` · `profile_ruleset.py` | 探测类工具 | 排查具体问题时 |
 
-为什么不做成判据：它们多为**度量/诊断**性质（输出供人判断，不天然是"过/不过"），
-硬套判据会得到一堆需要人工解读的"红"。保持工具定位，但**必须被看见** —— 故登记于此。
+为什么不做成判据：它们多为**度量/诊断**性质（输出供人判断，不天然是“过/不过”），
+硬套判据会得到一堆需要人工解读的“红”。保持工具定位，但**必须被看见** —— 故登记于此。
 
 📌 已被闸门调用的（不用手动跑）：`audit_routing_coverage` · `audit_ruleset_content` ·
 `audit_ruleset_noresolve` · `check_clash_dns` —— 这些**已进闸门**。
 
-📌 **本仓的 CI 不受此影响**：`.github/workflows/ci.yml` 已固定 `fetch-depth: 0`（该处注释亦写明"shallow clone 会把所有日期退化成 push 当天"）。这条纪律管的是**本地与人工审查**场景 —— 见 §6.5「必须完整克隆，永不浅克隆」。
+📌 **本仓的 CI 不受此影响**：`.github/workflows/ci.yml` 已固定 `fetch-depth: 0`（该处注释亦写明“shallow clone 会把所有日期退化成 push 当天”）。这条纪律管的是**本地与人工审查**场景 —— 见 §6.5「必须完整克隆，永不浅克隆」。
 
-🔍 **判据的通用姿势**：断言报红时，先问「它依赖的输入是否齐全」（历史深度 / 网络 / 凭据 / 前置文件），再问「是不是真的不过」。⚠️ 但**反向也成立**：不得因为"可能是前置问题"就把红当噪声放过 —— 判据与 CI 结论冲突时（如 CI 绿、本地红），先查**两边跑法差异**（历史深度、工作目录、环境变量），再下结论。上面的实证里，审查者一度把该冲突解释成"CI 只验当前状态、本地更全"，方向正好相反。
+🔍 **判据的通用姿势**：断言报红时，先问「它依赖的输入是否齐全」（历史深度 / 网络 / 凭据 / 前置文件），再问「是不是真的不过」。⚠️ 但**反向也成立**：不得因为“可能是前置问题”就把红当噪声放过 —— 判据与 CI 结论冲突时（如 CI 绿、本地红），先查**两边跑法差异**（历史深度、工作目录、环境变量），再下结论。上面的实证里，审查者一度把该冲突解释成“CI 只验当前状态、本地更全”，方向正好相反。
 
 > ⚠️ **「历史深度」这一类现在有了明确处置**：先跑
 > `git rev-parse --is-shallow-repository`。若为 `true`，**先把克隆补全**
@@ -924,7 +924,7 @@ R5 仓库级 Latest 指向最新那张。
 | 11 | `always-real-ip` 的主机名是否被兜底之前的域名规则接住 | 没接住 → 落兜底；若兜底依赖代理，启动期那次解析会回退明文 | 中（有远程规则集时降为低） |
 | 12 | IP 类规则（`GEOIP` / `IP-CIDR` / `IP-ASN`）是否都带 `no-resolve` | 不带 → 规则匹配时会**额外触发一次本地解析**。⚠️ **定性**：走代理策略时解析本就在代理服务器进行（官方 KB），**这不是泄露补丁**；加它是去掉一次冗余解析 + 把约束固化 | 中 |
 | 13 | ⭐⭐ **远程规则集里有没有"不带 `no-resolve` 的 IP 类条目"** | 缺陷藏在**别人仓库的 `.list`** 里，profile 写得再干净也看不见。一条启用的 `RULE-SET` 里只要有**一条**这种条目，**每个走到该规则的域名都会被强制本地解析一次**。必须逐个下载 + 数 | **高** |
-| 14 | ⭐⭐ **国内域名有没有"域名类"规则兜底** | 给 IP 规则补 `no-resolve` 会**同时**关掉"靠解析判 IP 归属"这条直连路径。判据是**数域名条目**（不是看规则集名字）：`ChinaMax.list` 只有 64 条域名 / 12472 条 IP，名字叫 ChinaMax 但 99.5% 是 IP | **高** |
+| 14 | ⭐⭐ **国内域名有没有“域名类”规则兜底** | 给 IP 规则补 `no-resolve` 会**同时**关掉“靠解析判 IP 归属”这条直连路径。判据是**数域名条目**（不是看规则集名字）：`ChinaMax.list` 只有 64 条域名 / 12472 条 IP，名字叫 ChinaMax 但 99.5% 是 IP | **高** |
 
 #### `no-resolve` 的位置：两个层级
 
@@ -955,7 +955,7 @@ R5 仓库级 Latest 指向最新那张。
 
 ### Egern 侧
 
-> 用法：从上到下逐条对照你的 profile。**每一项都给出判据与严重度**，"⭐"标出本清单里最容易被跳过、也最容易只看字面就漏掉机理的关键项。
+> 用法：从上到下逐条对照你的 profile。**每一项都给出判据与严重度**，“⭐”标出本清单里最容易被跳过、也最容易只看字面就漏掉机理的关键项。
 > 全部自动化：`python self-conf-skills/gates/egern/check_egern_dns.py Profile.yaml` 覆盖第 1–15 项；
 > [`audit_ruleset_noresolve.py`](../run/egern/audit_ruleset_noresolve.py) 覆盖第 16 项；[`audit_routing_coverage.py`](../run/egern/audit_routing_coverage.py) 覆盖第 17 项；
 > [`audit_dns_forward.py`](../run/egern/audit_dns_forward.py) 覆盖第 18 项。
@@ -966,9 +966,9 @@ R5 仓库级 Latest 指向最新那张。
 |---|---|---|---|
 | 1 | `upstreams` / `proxy_nameservers` 的加密 DNS 端点是否为 **IP 字面量**（或已钉 `hosts`） | 出现主机名端点 → **必定被 `bootstrap` 明文解析一次** | **高**（境外域名端点）；低（国内域名端点） |
 | 2 | ⭐ `proxies[].server` 是**域名**的节点，**代理 DNS 那条路**有没有落在国内加密组上 | 没有 → 代理 DNS 强制直连、问不到境外解析器 → 回退明文 `bootstrap`（国内解析器）→ **节点域名明文暴露**。判据看 `proxy_nameservers` **或** `forward` 兜底（二者任一即可，见 2b）；根治手段是把节点 `server` 改写成 IP 字面量。⚠️ **"在 `forward` 里为节点域名加一条 `domain_suffix`"是错的查法/修法** —— 设了 `proxy_nameservers` 后代理 DNS **跳过** `forward`，该规则永不命中（f7 起即为死代码） | **高** |
-| 2b | `proxy_nameservers` 是否存在 | 它是**硬覆盖**：一设就跳过 `forward`、强制直连。**两种写法都成立，但必须二选一、不要叠加**：① **不设置** —— 代理 DNS 与默认 DNS 共用 `forward`，靠兜底接住节点域名；② **设置** —— 把"未命中回退 `bootstrap`"这条分支从结构上消掉，且强制直连 ⇒ 不依赖代理就绪。**本模板采用 ②，理由即此。** ⚠️ 设置后 `forward` 对节点域名失效 | 中（设了要说明理由 —— 本模板已在 `dns` 段注释里说明） |
+| 2b | `proxy_nameservers` 是否存在 | 它是**硬覆盖**：一设就跳过 `forward`、强制直连。**两种写法都成立，但必须二选一、不要叠加**：① **不设置** —— 代理 DNS 与默认 DNS 共用 `forward`，靠兜底接住节点域名；② **设置** —— 把“未命中回退 `bootstrap`”这条分支从结构上消掉，且强制直连 ⇒ 不依赖代理就绪。**本模板采用 ②，理由即此。** ⚠️ 设置后 `forward` 对节点域名失效 | 中（设了要说明理由 —— 本模板已在 `dns` 段注释里说明） |
 | 3 | ⭐ DNS 端点是否有**显式路由** | `geoip` 加了 `no_resolve` 就**不再匹配域名**；主机名形式的端点会落到 `default` → 国内端点被绕到境外出口 / 境外端点直连被阻断。**国内端点必须显式 → `DIRECT`，境外端点必须显式 → `Proxy`** | **高** |
-| 4 | ⭐ `forward` 里是否存在「捕获一切」的兜底，**且该兜底组「直连可达」** | 兜底存在的意义只有一个：让未命中的域名不回退 `bootstrap` 明文。**判据是「这组在代理没起来时能不能工作」** —— 组内端点必须全是 IP 字面量，**且满足下面两条之一**：<br>**判据 A** 至少一个端点在 `rules` 里被判给 `DIRECT`；<br>**判据 B** 至少一个是已知的**国内**公共解析器 IP（`223.5.5.5` / `223.6.6.6` / `119.29.29.29` / `1.12.12.12` / `120.53.53.53` …）—— 其归属与服务商是公开事实，在国内任何链路上都直连可达，与"在 `rules` 里判给 `DIRECT`"等价，且不需要在配置里写装饰性规则。<br>⚠️ 判据 B 是 f10 引入的：模板删掉那 15 条 DNS 端点路由规则后，正是靠它通过验收。脚本 [`check_egern_dns.py`](../gates/egern/check_egern_dns.py) 的 `group_reach` 同时实现了 A 与 B。<br>只判给 `Proxy` 的组 = 依赖代理 = 启动期会掉进明文。**写法要认全**：`domain_wildcard: '*'` **和** `domain_regex: '.'`（官方 PCRE2 find 式）都算兜底 —— 推荐**两条都写** | **高** |
+| 4 | ⭐ `forward` 里是否存在「捕获一切」的兜底，**且该兜底组「直连可达」** | 兜底存在的意义只有一个：让未命中的域名不回退 `bootstrap` 明文。**判据是「这组在代理没起来时能不能工作」** —— 组内端点必须全是 IP 字面量，**且满足下面两条之一**：<br>**判据 A** 至少一个端点在 `rules` 里被判给 `DIRECT`；<br>**判据 B** 至少一个是已知的**国内**公共解析器 IP（`223.5.5.5` / `223.6.6.6` / `119.29.29.29` / `1.12.12.12` / `120.53.53.53` …）—— 其归属与服务商是公开事实，在国内任何链路上都直连可达，与“在 `rules` 里判给 `DIRECT`”等价，且不需要在配置里写装饰性规则。<br>⚠️ 判据 B 是 f10 引入的：模板删掉那 15 条 DNS 端点路由规则后，正是靠它通过验收。脚本 [`check_egern_dns.py`](../gates/egern/check_egern_dns.py) 的 `group_reach` 同时实现了 A 与 B。<br>只判给 `Proxy` 的组 = 依赖代理 = 启动期会掉进明文。**写法要认全**：`domain_wildcard: '*'` **和** `domain_regex: '.'`（官方 PCRE2 find 式）都算兜底 —— 推荐**两条都写** | **高** |
 | 5 | `geoip` / `ip_cidr` / `ip_cidr6` / `asn` 是否带 `no_resolve` | 官方：`no_resolve` **仅适用这四类**；不加则规则会**触发解析** | **高** |
 | 6 | ⭐ 规则引用的**策略名能否解析** | `policy` 嵌在类型字典里（`{domain: {match, policy}}`）—— 要读 `r[type]['policy']`。抓 `负载均衡` 这类笔误 | **高** |
 | 7 | 硬编码 DoH IP（`8.8.8.8` / `1.1.1.1` / `9.9.9.9` / OpenDNS…）是否有**启用**的规则 → 代理 | `hijack_dns` 只覆盖 **:53**，App 自带 DoH on **:443** 会绕过 | 中 |
@@ -979,10 +979,10 @@ R5 仓库级 Latest 指向最新那张。
 | 12 | `hijack_dns` 是否覆盖全部 | 官方示例值即 `['*']`（接管 `:53` 并返回 Fake IP） | **高**（缺失时） |
 | 13 | `public_ip_lookup_url` | **不配置**才不发 ECS（不把公网 IP 交给 DNS 服务器） | 配了才是问题 |
 | 14 | `skip_tls_verify` | 应为未设置 / `false` | 低 |
-| 15 | ⭐ **profile 自身必需解析的名字**（两个 latency test URL 的域名 + 策略组 `icon` 的域名）是否被"兜底之前"的 `forward` 规则接住 | 没接住 → 落兜底；一旦这次解析发生在直连侧，境外组不可达 → 回退明文 → 再落 `system` = 运营商。**延迟测试端点 = 高**（每轮测速都触发，持续泄露）；**图标 = 低**（失败只是图标不显示；硬钉到国内解析器反而可能拿到污染/`0.0.0.0` 应答，收益 < 风险，可故意不动） | **高** |
-| 16 | ⭐⭐ **远程规则集里有没有"不带 `no-resolve` 的 IP 类条目"** | 缺陷藏在**别人仓库的 `.list`** 里，profile 写得再干净也看不见。官方：`no_resolve` 为 `true` 才"不触发 DNS 解析" ⇒ **不带就触发**。一条启用的 `rule_set` 规则里只要有**一条**这种条目，**每个走到该规则的域名都会被强制本地解析一次**。实测 `Apple_All.list` 有 13 条。**必须逐个下载 + 数** | **高** |
-| 17 | ⭐⭐ **国内域名有没有"域名类"规则兜底**（不是"有没有一条叫 China 的规则"） | 给 IP 规则补 `no_resolve` 会**同时**关掉"靠解析判 IP 归属"这条直连路径。若没有一个**真正的域名规则集**接住国内域名，它们会整片落到 `default → Final → 代理`。判据：把规则集**下载下来数域名条目**，再用 [`audit_routing_coverage.py`](../run/egern/audit_routing_coverage.py) 拿真实域名走一遍 | **高** |
-| 18 | ⭐ `forward` 的 **`value` 是否单值**、以及**订阅耦合度**（`forward` 里有没有把节点域名写死） | `value` 单值时，**规则顺序与域名清单都不影响结果** ⇒ 可塌缩为纯兜底、与订阅解耦。判据：`value` 集合只有 1 个元素 + `proxies[].server` 的域名在 `forward` 里出现 0 次。用 [`audit_dns_forward.py`](../run/egern/audit_dns_forward.py)` --drill` 拿**合成的"未来订阅"域名**演练验证 | 中 |
+| 15 | ⭐ **profile 自身必需解析的名字**（两个 latency test URL 的域名 + 策略组 `icon` 的域名）是否被“兜底之前”的 `forward` 规则接住 | 没接住 → 落兜底；一旦这次解析发生在直连侧，境外组不可达 → 回退明文 → 再落 `system` = 运营商。**延迟测试端点 = 高**（每轮测速都触发，持续泄露）；**图标 = 低**（失败只是图标不显示；硬钉到国内解析器反而可能拿到污染/`0.0.0.0` 应答，收益 < 风险，可故意不动） | **高** |
+| 16 | ⭐⭐ **远程规则集里有没有“不带 `no-resolve` 的 IP 类条目”** | 缺陷藏在**别人仓库的 `.list`** 里，profile 写得再干净也看不见。官方：`no_resolve` 为 `true` 才“不触发 DNS 解析”⇒ **不带就触发**。一条启用的 `rule_set` 规则里只要有**一条**这种条目，**每个走到该规则的域名都会被强制本地解析一次**。实测 `Apple_All.list` 有 13 条。**必须逐个下载 + 数** | **高** |
+| 17 | ⭐⭐ **国内域名有没有“域名类”规则兜底**（不是“有没有一条叫 China 的规则”） | 给 IP 规则补 `no_resolve` 会**同时**关掉“靠解析判 IP 归属”这条直连路径。若没有一个**真正的域名规则集**接住国内域名，它们会整片落到 `default → Final → 代理`。判据：把规则集**下载下来数域名条目**，再用 [`audit_routing_coverage.py`](../run/egern/audit_routing_coverage.py) 拿真实域名走一遍 | **高** |
+| 18 | ⭐ `forward` 的 **`value` 是否单值**、以及**订阅耦合度**（`forward` 里有没有把节点域名写死） | `value` 单值时，**规则顺序与域名清单都不影响结果** ⇒ 可塌缩为纯兜底、与订阅解耦。判据：`value` 集合只有 1 个元素 + `proxies[].server` 的域名在 `forward` 里出现 0 次。用 [`audit_dns_forward.py`](../run/egern/audit_dns_forward.py)` --drill` 拿**合成的“未来订阅”域名**演练验证 | 中 |
 
 #### `no_resolve` 的三个层级
 
@@ -997,16 +997,16 @@ R5 仓库级 Latest 指向最新那张。
 1. `upstreams` 与 `proxy_nameservers` 里**没有任何主机名端点**（全部 IP 字面量，或已钉 `hosts`）
    → 消灭 `bootstrap` 用途①。
 2. `forward` 有兜底，**且兜底组直连可达**（端点全为 IP 字面量 + 满足**判据 A 或判据 B**，见清单第 4 项）
-   → 消灭 `bootstrap` 用途②，且不依赖"代理已就绪"。
+   → 消灭 `bootstrap` 用途②，且不依赖“代理已就绪”。
 3. 所有 IP 类规则（`geoip` / `ip_cidr` / `ip_cidr6` / `asn`）**都带 `no_resolve`**。
 4. ⭐ **所有被启用的 `rule_set` / `proxy_rule_set`，其规则集文件里的 IP 类条目都带 `no-resolve`**。
 5. `bootstrap` 显式列 2 个以上国内公共 DNS 的 IP，**且不含 `system`**
-   → 把"全失败 → 系统 DNS"这一最坏分支的概率压到最低。
-   ⚠️ **前 4 条是"让它不被用到"；第 5 条只是把最坏分支的概率压小。** `bootstrap` 是明文 UDP:53，在运营商线路上无论指向哪个 IP 都可能被接管 —— **它唯一安全的形态是"永远不被触发"。**
+   → 把“全失败 → 系统 DNS”这一最坏分支的概率压到最低。
+   ⚠️ **前 4 条是“让它不被用到”；第 5 条只是把最坏分支的概率压小。** `bootstrap` 是明文 UDP:53，在运营商线路上无论指向哪个 IP 都可能被接管 —— **它唯一安全的形态是“永远不被触发”。**
 6. ⭐⭐ **分流仍然正确：国内域名仍判给 `DIRECT`**（15 个国内探针必须全绿）。
-   **这一条是第 3 条的代价，必须成对交付** —— 给 IP 规则补 `no_resolve` 会同时关掉"靠解析判 IP 归属"那条直连路径。
+   **这一条是第 3 条的代价，必须成对交付** —— 给 IP 规则补 `no_resolve` 会同时关掉“靠解析判 IP 归属”那条直连路径。
    所以补 `no_resolve` 的同一时刻，必须确认 `default` 之前有一份**含大量域名条目**的国内规则集。
-   **"DNS 审计全绿"不等于"配置可用"** —— f7 时两个审计脚本双双通过，分流却整片是坏的。
+   **“DNS 审计全绿”不等于“配置可用”** —— f7 时两个审计脚本双双通过，分流却整片是坏的。
 
 #### 五个脚本的定位与分工
 
@@ -1014,13 +1014,13 @@ R5 仓库级 Latest 指向最新那张。
 |---|---|---|
 | `check_egern_dns.py` | **profile 文本** | 能验证的只有"你自己编码进去的假设" |
 | `audit_ruleset_noresolve.py` | **被引用的规则集文件** | 缺陷不在 profile 里 —— 不下载就永远看不见 |
-| `audit_routing_coverage.py` | **域名 → 命中规则 → 策略** | 验证"防泄露"没把"分流"一起干掉 |
+| `audit_routing_coverage.py` | **域名 → 命中规则 → 策略** | 验证“防泄露”没把“分流”一起干掉 |
 | `audit_dns_forward.py` | **`forward` 的结构**（单值性 / 订阅耦合 / 换订阅演练） | 验证"换订阅后还能不能防泄露" |
-| `audit_region_filters.py` | **地区组 filter 的「两份拷贝」** | 负向断言（"排除以上全部"）必须逐字重抄关键词，Egern 不支持 `filter` 引用 ⇒ 只能靠脚本守同步 |
+| `audit_region_filters.py` | **地区组 filter 的「两份拷贝」** | 负向断言（“排除以上全部”）必须逐字重抄关键词，Egern 不支持 `filter` 引用 ⇒ 只能靠脚本守同步 |
 
 > ⭐ **本项目最贵的一条工程教训：审计通过 ≠ 配置可用。**
-> 这条线上连续出现过 5 次"脚本 0 high、用户实测仍有问题"：有的是靠加配置压指标、有的是审计维度缺失（只看 profile、没看它引用的规则集）、有的是两个脚本双双全绿而分流整片是坏的。
-> **固化规则：任何一次「审计绿了但实测有问题」，都必须假设"存在审计器看不见的维度"，并把这个维度补成一个可复跑的脚本 —— 而不是重跑同一个脚本。**
+> 这条线上连续出现过 5 次“脚本 0 high、用户实测仍有问题”：有的是靠加配置压指标、有的是审计维度缺失（只看 profile、没看它引用的规则集）、有的是两个脚本双双全绿而分流整片是坏的。
+> **固化规则：任何一次「审计绿了但实测有问题」，都必须假设“存在审计器看不见的维度”，并把这个维度补成一个可复跑的脚本 —— 而不是重跑同一个脚本。**
 
 ### mihomo 侧
 
@@ -1041,7 +1041,7 @@ python self-conf-skills/gates/clash/check_structure.py
 ```
 
 退出码：`0` = 无 high（`--strict` 下还要求无 medium）· `1` = 有 high · `2` = 用法错误 / 读不到 / YAML 坏 / 缺 pyyaml。
-⚠️ `2` 与 `1` 必须分开：环境炸掉**绝不能被读成一次成功的判负**（Windows cp936 下 `print` 一个中文就可能让进程以 1 退出 —— 而 1 恰是"判负"的码）。
+⚠️ `2` 与 `1` 必须分开：环境炸掉**绝不能被读成一次成功的判负**（Windows cp936 下 `print` 一个中文就可能让进程以 1 退出 —— 而 1 恰是“判负”的码）。
 
 #### 清单（14 项，与 `check_clash_dns.py` 判据号一致）
 
@@ -1049,14 +1049,14 @@ python self-conf-skills/gates/clash/check_structure.py
 |---|---|---|---|
 | 1 | `dns` 段存在且 `enable: true` | 没有 `dns` 段 ⇒ 全部查询走**系统 DNS**（运营商 DHCP 下发的那台）；`enable` 不为 true ⇒ DNS 劫持与 fake-ip 全部失效 | **高** |
 | 2 | ⭐ `default-nameserver` 是否全为 **IP 字面量** | 官方硬性要求。这一层**唯一**用途是解析其余 DNS 端点**自己的域名**（引导），它必然是明文 UDP:53（不能再依赖加密解析器，否则成环）⇒ 它自己写主机名 = "解析解析器"又要一次明文解析 = **鸡生蛋**。带 scheme 的写法（如 `https://223.5.5.5/dns-query`）判 MEDIUM（引导层成环）。当前两版均为 `223.5.5.5` / `119.29.29.29` 纯 IP | **高**（主机名）／中（带 scheme） |
-| 3 | ⭐ `nameserver` / `fallback` 端点必须是「**IP 字面量** **且** **加密 scheme**」的**合取** | 两条独立的坏法对应两个面：**写主机名** ⇒ 冷启动必然用 `default-nameserver` 明文解析一次（面①）；**写裸 IP**（如 `nameserver: 8.8.8.8`）⇒ **每一笔查询都是明文 UDP:53**（面②，比面①严重得多 —— 带的是业务域名）。⚠️ 只判"是不是 IP"会把最坏写法判成通过 | **高** |
+| 3 | ⭐ `nameserver` / `fallback` 端点必须是「**IP 字面量** **且** **加密 scheme**」的**合取** | 两条独立的坏法对应两个面：**写主机名** ⇒ 冷启动必然用 `default-nameserver` 明文解析一次（面①）；**写裸 IP**（如 `nameserver: 8.8.8.8`）⇒ **每一笔查询都是明文 UDP:53**（面②，比面①严重得多 —— 带的是业务域名）。⚠️ 只判“是不是 IP”会把最坏写法判成通过 | **高** |
 | 4 | ⭐ `proxy-server-nameserver` 必须存在（节点域名解析的鸡蛋问题） | 缺它 ⇒ 代理节点自己的域名走主路径（本仓是境外 DoH）⇒ "要先有代理才能解析出节点地址"，失败时退回明文 / 系统 DNS，**节点域名明文暴露**（与 Egern 侧 `proxy_nameservers` 同一条判据）。缺 `direct-nameserver` ⇒ `DIRECT` 出站的域名也去问境外主解析器（答案不准 + 多一次境外查询，非明文 ⇒ MEDIUM）。当前分流版两个端点写的是**主机名**（`doh.18bit.cn` / `dns.alidns.com`）⇒ 4 条 LOW：国内端点、信号弱，是取舍不是缺陷 | **高**（缺前者）／中（缺后者）／低（端点用主机名） |
 | 5 | `enhanced-mode: fake-ip` 且 `fake-ip-range` 落在 **RFC 6815 保留段** | `redir-host` / 未设置 ⇒ 每个域名都真实解析一次（本地留答案）；`fake-ip-range` 不在 `198.18.0.0/15` ⇒ 拿假 IP 去连真实网络。当前 `198.18.0.1/16` ✅ | **高**（段不对）／中（模式不对） |
 | 6 | ⭐ IPv6 **两处**都要显式关闭：顶层 `ipv6` **与** `dns.ipv6` | 判据用 `is not False` ⇒ **键缺失也算不过**。`dns.ipv6: true` ⇒ 应用拿到真实 AAAA；顶层 `ipv6: false` ⇒ IPv6 流量不被 TUN 接管；两者叠加 = 双栈站点直连出去、绕过代理。⚠️ 只关一处比两处都开更隐蔽 | **高** |
-| 7 | ⭐ `tun` 是否接管 `:53`（旁路设备面③）+ `strict-route` | ⭐ 判据不是"列了几条"，而是**是否覆盖 `:53` 的整个地址空间** —— 地址空间无限，逐个列举永远列不全（Surge 侧第 3 项踩过同一个坑：按条数判负是错的）。只有 `any:53` / `0.0.0.0:53` 才叫收口。另要求 `enable` / `auto-route` / `strict-route` 三键。<br>⚠️ **形态差异**：覆写脚本（`override/*.js`）的输出**不该有** `tun`（客户端自己管 TUN）⇒ `--override` 下本项整体跳过；当前也未接管 TCP:53（不写协议前缀默认 `udp://`，LOW，是已知取舍） | **高** |
+| 7 | ⭐ `tun` 是否接管 `:53`（旁路设备面③）+ `strict-route` | ⭐ 判据不是“列了几条”，而是**是否覆盖 `:53` 的整个地址空间** —— 地址空间无限，逐个列举永远列不全（Surge 侧第 3 项踩过同一个坑：按条数判负是错的）。只有 `any:53` / `0.0.0.0:53` 才叫收口。另要求 `enable` / `auto-route` / `strict-route` 三键。<br>⚠️ **形态差异**：覆写脚本（`override/*.js`）的输出**不该有** `tun`（客户端自己管 TUN）⇒ `--override` 下本项整体跳过；当前也未接管 TCP:53（不写协议前缀默认 `udp://`，LOW，是已知取舍） | **高** |
 | 8 | ⭐⭐ **DNS 层广告拦截的两个必要条件**（缺任一 ⇒ 静默失效、且不报错） | ① `nameserver-policy` 里 `rule-set:<广告集>: rcode://success`；② **同一个广告集在 `fake-ip-filter` 里再列一遍** —— 否则 `withFakeIP` 中间件对 A / AAAA **直接返回假 IP**，请求永远走不到 ①。另：两处广告集**必须一致**，且都**不得引用未定义**的 `rule-set:`（死引用 ⇒ 静默消失）。当前两版均为 `RFU-Ads`（2026-11-22 起唯一广告集），两处一致 ✅ | **高** |
 | 9 | `nameserver-policy` 的**广告项必须排在 `cn` / `private` 之前** | YAML mapping 在 Python 3.7+ 保持插入顺序，而这个顺序**就是 mihomo 的匹配顺序**：先命中 `rule-set:cn` ⇒ 拿国内答案，永远走不到后面的 `rcode://success` | **高** |
-| 10 | ⭐⭐ IP 类规则必须带 `no-resolve`（面④），域名类不该写 | ⭐ 判"是不是 IP 类规则"的**第一依据是 provider 的 `behavior`**，不是名字前缀：`ipcidr` ⇒ 不带会为判定而强制解析；`domain` ⇒ 写了无意义；`classical` ⇒ 内容混合、**无法静态判定**（单独归组提示）。只有 provider 未声明 `behavior` 时才退回 `geoip-` 名字前缀兜底。<br>⚠️ **双刃与另两侧同**：给 IP 规则补 `no-resolve` 会同时关掉"靠解析判 IP 归属"那条直连路径 ⇒ 必须与域名补偿**成对交付**（见 [`dns.md` 的成对交付节](./dns.md)）。当前分流版 4 条 / 懒人版 2 条全部带 ✅ | **高**（IP 类缺）／低（域名类写了） |
+| 10 | ⭐⭐ IP 类规则必须带 `no-resolve`（面④），域名类不该写 | ⭐ 判“是不是 IP 类规则”的**第一依据是 provider 的 `behavior`**，不是名字前缀：`ipcidr` ⇒ 不带会为判定而强制解析；`domain` ⇒ 写了无意义；`classical` ⇒ 内容混合、**无法静态判定**（单独归组提示）。只有 provider 未声明 `behavior` 时才退回 `geoip-` 名字前缀兜底。<br>⚠️ **双刃与另两侧同**：给 IP 规则补 `no-resolve` 会同时关掉“靠解析判 IP 归属”那条直连路径 ⇒ 必须与域名补偿**成对交付**（见 [`dns.md` 的成对交付节](./dns.md)）。当前分流版 4 条 / 懒人版 2 条全部带 ✅ | **高**（IP 类缺）／低（域名类写了） |
 | 11 | ⭐ **零 dat 依赖** | 顶层出现 `geox-url` / `geo-auto-update` / `geo-update-interval` ⇒ mihomo 会去下载并加载 `GeoSite.dat` / `GeoIP.dat`；规则写原生 `GEOSITE,` / `GEOIP,` ⇒ 直接查那两个库；`nameserver-policy` 键用 `geosite:` 同理；provider 引 `.dat` 文件同样判负。<br>⚠️ **这不排斥 `.mrs`**：`geoip-private` / `geoip-cn` 等是 MetaCubeX 的**独立远程集文件**（`format: mrs`），与 dat 数据库无关 —— 正是本仓想要的形态。判据只拦 dat，不拦 mrs（注入测试专门验过不误伤） | **高** |
 | 12 | `rule-provider` 形态（**不做网络探测**） | 既无 `url` 也无 `path` ⇒ 永远加载不出来 ⇒ 引用它的规则**静默变成空集**（死规则），门禁看不出来。一个 provider 都没有 ⇒ MEDIUM。可达性归 `check_remote_urls.py` | **高**（缺 url+path）／中（零 provider） |
 | 13 | ⭐ 规则引用的名字必须**能解析**（provider / 策略组） | 引用不存在的东西**不会让 mihomo 拒绝启动** —— 它只是静默不生效。对防泄露而言这最危险：那正是收口装置所在的位置（广告集 / 国内集 / 兜底）。策略名笔误（如 `负载均衡`）同判 | **高** |
@@ -1067,7 +1067,7 @@ python self-conf-skills/gates/clash/check_structure.py
 | 层级 | 写法 | 作用范围 |
 |---|---|---|
 | **规则级** | `RULE-SET,geoip-cn,DIRECT,no-resolve` | 只影响这一条规则。mihomo 的 `RULE-SET` 确实解析该参数并传给 `NewRuleSet`（源码：`rules/parser.go` 的 `case "RULE-SET": isSrc, noResolve := RC.ParseParams(params)`） |
-| **provider 的 `behavior`** | `behavior: ipcidr` | **判定"这条规则是不是 IP 类"的第一依据** —— 比名字前缀可靠，也是 `check_clash_dns.py` 判据 10 的落点 |
+| **provider 的 `behavior`** | `behavior: ipcidr` | **判定“这条规则是不是 IP 类”的第一依据** —— 比名字前缀可靠，也是 `check_clash_dns.py` 判据 10 的落点 |
 
 > ⚠️ 与 Egern 相反的一点是：**写在 `rule-set` 规则对象上（Egern 的 `no_resolve: true`）不生效**，
 > mihomo 的 `no-resolve` 写在规则行尾。三侧落点对照见 [`dns.md` 的成对交付节](./dns.md)。
@@ -1080,12 +1080,12 @@ python self-conf-skills/gates/clash/check_structure.py
 3. `proxy-server-nameserver` **存在**（节点域名有独立出口，不依赖代理）—— 消灭面③ 的鸡蛋问题；
    另 `direct-nameserver` 存在 ⇒ 直连域名不碰境外解析器。
 4. ~~`tun` 收口~~ ⇒ **2026-10-08 起本仓不带 `tun` 段**（见下条与代码）；TUN 由客户端接管，配置不写。
-   —— 消灭面③（旁路设备）。⚠️ 覆写脚本形态下这一条换成"客户端自己管 TUN"，用 `--override` 审。
+   —— 消灭面③（旁路设备）。⚠️ 覆写脚本形态下这一条换成“客户端自己管 TUN”，用 `--override` 审。
 5. 顶层 `ipv6: false` **与** `dns.ipv6: false` —— 两处，少一处都不算完（面③′）。
 6. ⭐⭐ **分流仍然正确：国内域名仍判给 `DIRECT`** —— `RULE-SET,cn,DIRECT` 必须在 `MATCH,Proxy` **之前**，
    且它必须是 `behavior: domain` 的真正域名集。
    **这一条是第 10 项的代价，必须成对交付**：给 IP 规则补 `no-resolve` 会同时关掉
-   "靠解析判 IP 归属"那条直连路径。
+   “靠解析判 IP 归属”那条直连路径。
    ✅ **mihomo 侧已有专用分流覆盖审计脚本** `self-conf-skills/run/clash/audit_routing_coverage.py`（2026-10-07 补出，已进闸门 #9）—— 前 5 条自动化后，这一条**先跑闸门 #9**；但离线档按规则集名+实际策略校验，**不能证明真实域名命中** ⇒ 仍需实测兜底，别把闸门绿当充分条件。（此处曾长期写「没有」，与实际相反。）
    且要用**国内非 `.cn` 域名**验证（只测 `.cn` 会被后缀兜底救活，假通过）。
 
@@ -1097,7 +1097,7 @@ python self-conf-skills/gates/clash/check_structure.py
 | `check_structure.py`（`self-conf-skills/gates/clash/`） | **结构 / 引用 / 形态** | 8 项：① 无悬空引用 ② 规则指向的 provider 与策略组存在 ③ 广告双条件 + 广告项排在 `cn` 之前 ④ **禁止** `tun` 段（4c4bc56 起反转；原为「要求四键」，文档曾长期说反）⑤ `geoip-*` 规则带 `no-resolve` ⑥ `nameserver` 必须 IP 字面量 ⑦ 零 dat 依赖 ⑧ IPv6 两处显式关闭 |
 | `check_min_pair.py`（`self-conf-skills/gates/clash/`） | **`.min` ↔ 完整版** | 去掉注释后配置本体必须逐字相同 |
 | `check_script_sync.py`（`self-conf-skills/gates/clash/`） | **脚本输出 ↔ 静态 profile** | 同一套配置的两种交付形态必须逐位一致（需 node）；Smart 三档是**已知差异**，打印提醒不判负 |
-| `build_profiles.py --check`（`self-conf-skills/run/clash/`） | **生成物新鲜度** | 改了 `override/*.js` 没重生成 ⇒ 判负；内含自检（防"纵向堆叠 7 份"那类畸形） |
+| `build_profiles.py --check`（`self-conf-skills/run/clash/`） | **生成物新鲜度** | 改了 `override/*.js` 没重生成 ⇒ 判负；内含自检（防“纵向堆叠 7 份”那类畸形） |
 | `build_rules.py --check`（`self-conf-skills/run/clash/`） | **`rules/*.yaml` ↔ `.list` 真源** | 生成物过期即判负；❌ 不手工编辑 `rules/*.yaml` |
 | `check_remote_urls.py`（`self-conf-skills/gates/clash/`） | **远程集可达性**（联网，慢） | 死链不是报错，是**静默降级** —— provider 拉不到就变空集，广告全进兜底出口而配置看着跑得挺好 |
 
@@ -1108,11 +1108,11 @@ python self-conf-skills/gates/clash/check_structure.py
 #### 已知取舍（LOW 不是缺陷）
 
 当前基线（2026-10-07 实测）：分流版 **0 high / 0 medium / 7 LOW / 21 OK**，懒人版 **0 high / 0 medium / 2 LOW / 21 OK**。
-那些 LOW 都是刻意留下的取舍，改之前先问"我真的需要吗"：
+那些 LOW 都是刻意留下的取舍，改之前先问“我真的需要吗”：
 
 | LOW | 来源 | 为什么留着 |
 |:----|:-----|:-----------|
-| `proxy-server-nameserver` / `direct-nameserver` 端点是主机名（`doh.18bit.cn` / `dns.alidns.com`） | 判据 4 | 国内端点：只带出"本机在用哪个 DoH"，信号弱；改成 IP 字面量需自建端点 |
+| `proxy-server-nameserver` / `direct-nameserver` 端点是主机名（`doh.18bit.cn` / `dns.alidns.com`） | 判据 4 | 国内端点：只带出“本机在用哪个 DoH”，信号弱；改成 IP 字面量需自建端点 |
 | `dns-hijack` 未接管 TCP:53 | 判据 7 | 不写协议前缀时默认 `udp://`；明文 TCP 查询在现代客户端里罕见（要覆盖得写 `tcp://any:53`） |
 | 5 个 `classical` 规则集内容无法静态判定 | 判据 10 | 面⑤：远程集里的裸 IP 条目**不在本文件里**，本地静态门禁看不见，必须拉下来数；本仓自托管的 `rules/*.list` 实测 **0 条 IP 条目** |
 | `fallback-filter.geoip: true` | 判据 3 | 两端都是 DoH 时不是泄露，是**双倍延迟**；懒人版干脆不开 `fallback` 就是同一个判断 |
@@ -1170,7 +1170,7 @@ python self-conf-skills/gates/clash/check_structure.py
 ##### ⚠️ 零配置变动**不发版**（2026-10-11 事故）
 
 **只有 profile 真的变了才发 Release。** 只改脚本 / 文档 / 判据的日子 ——
-哪怕跨了午夜、当天还没有 Release —— 也**不要**为了"补一条当天记录"而造一张
+哪怕跨了午夜、当天还没有 Release —— 也**不要**为了“补一条当天记录”而造一张
 说明里写着「配置无变化」的 Release。
 
 理由：
@@ -1180,7 +1180,7 @@ python self-conf-skills/gates/clash/check_structure.py
 - **§2 的表格**已写明此类改动「**并入当天那张**」——
   当日**没有**那张时，正确做法是**当它不存在**，而不是凭空造一张。
 - 本仓历史上已有两处类似形态（`v2026-09-26` 与 `v2026-10-07` 两个 tag 指向同一提交），
-  都是"零内容版本"的痕迹，不该继续复制。
+  都是“零内容版本”的痕迹，不该继续复制。
 
 ⇒ Release 断言（`check_releases.py` 的 R6）已按此重写：**先比「本地 profile 与
 最新已发布资产是否一致」**，一致就**不要求**任何当日 Release；只有不一致
@@ -1217,7 +1217,7 @@ Apple 的 What's New 写法（官方与业界规范一致）：**一句陈述句
 |:--|:--|:--|
 | 「若你遇到过『A、但 B』，本版解决。」 | **条件从句兜圈子**；且「本版解决」无动词、像口号 | 「修复了 A 的问题。」 |
 | 「本次调整的是 X 的自检，让它能正确区分…」 | 讲实现与流程，不是用户视角 | （本就不该写进说明） |
-| 「覆盖 Surge、Egern、mihomo 三个内核，更新任一即可。」 | 与用户无关的内部事实 | （删掉；必要时应聚焦"你受影响吗"） |
+| 「覆盖 Surge、Egern、mihomo 三个内核，更新任一即可。」 | 与用户无关的内部事实 | （删掉；必要时应聚焦“你受影响吗”） |
 | 「此前……导致……现已……」长链 | 超过一行的因果链，iPhone 上扫不完 | 一句结论，最多补半句条件 |
 
 > **判断方法（一句话自检）**：把这条读给一个**不写代码的朋友**听 ——
@@ -1390,7 +1390,7 @@ tag = `vYYYY-MM-DD`（发布日）。同一天重复 `--apply` 是幂等的（�
 > **何时读**：用户报「leak test 显示 China Telecom / 电信 / 联通 / 移动」，
 > 或者**只是感觉**有泄露但说不清哪里漏。
 
-#### 0 · 先分清三类"泄露"
+#### 0 · 先分清三类“泄露”
 
 `leak test` 的结果需要**分类解读**，它们指向完全不同的修法：
 
@@ -1400,7 +1400,7 @@ tag = `vYYYY-MM-DD`（发布日）。同一天重复 `--apply` 是幂等的（�
 | 检测到的是境外公共解析器（`8.8.8.8`） | 明文但也可能是你自己配的 | ✅ 是（出口 ② 或 ①） |
 | 显示节点出口 IP 的城市 | **不是泄露** —— 是你实际走代理的证据 | ❌ 否 |
 
-⚠️ 第三类是常见误报。很多 leak test 网站会把"你从哪来"也列出来 ——
+⚠️ 第三类是常见误报。很多 leak test 网站会把“你从哪来”也列出来 ——
 那正是代理在工作的标志。
 
 #### 1 · 抓包定位（最可靠）
@@ -1421,7 +1421,7 @@ tag = `vYYYY-MM-DD`（发布日）。同一天重复 `--apply` 是幂等的（�
 | **macOS 做热点共享给 iOS** | 两者都抓得到 | 需要一台 mac |
 
 **推荐第三种**：macOS 开热点，iOS 连上去，在 mac 上抓 `en0`。
-一次能看到"iOS 本机 + Surge"和"经 iOS 转发出去的"。
+一次能看到“iOS 本机 + Surge”和“经 iOS 转发出去的”。
 
 #### 1.2 抓包命令
 
@@ -1461,7 +1461,7 @@ IP 192.168.1.50.51000 > 1.1.1.1.443: ...                             ← ✅ DoH
 5. 停止抓包
 ```
 
-只在"已经跑了一阵"的状态下抓，出口 ① 已经被掩盖了。
+只在“已经跑了一阵”的状态下抓，出口 ① 已经被掩盖了。
 
 #### 2 · 不抓包的近似判断
 
@@ -1524,7 +1524,7 @@ grep 'proxy-test-url\|internet-test-url' <profile>
 
 | 定位到的出口 | 修法 | 注意 |
 |:-------------|:-----|:-----|
-| ① 引导解析 | `encrypted-dns-server` 端点改 IP 字面量；`dns-server` 去掉 `system` 与主机名 | 换成 IP 会失去"按域名走 CDN 就近解析"与 ECS 合规 |
+| ① 引导解析 | `encrypted-dns-server` 端点改 IP 字面量；`dns-server` 去掉 `system` 与主机名 | 换成 IP 会失去“按域名走 CDN 就近解析”与 ECS 合规 |
 | ② 旁路设备 | 配 `hijack-dns`；想全量写 `*` | `hijack-dns` **拦不住 DoH**（走 443） |
 | ③ 规则触发 | 所有 IP 类规则加 `no-resolve`（本地 + 远程规则集） | ⚠️ **必须同时确认 `FINAL` 前有域名体量足够的国内直连集**，见下 |
 | 测速端点 | 换国内 204 | 见 [`clash.md`](./profiles/clash.md) §1.4 |
@@ -1555,7 +1555,7 @@ python self-conf-skills/run/surge/audit_routing_coverage.py <profile>
 
 ⚠️ 第 5 步的解读见 §0 —— **leak test 显示节点出口城市不是泄露**。
 
-#### 5 · 边界：什么情况不该"修"
+#### 5 · 边界：什么情况不该“修”
 
 不是所有明文 `:53` 都必须消除。以下情况属**可接受的取舍**，纠结它们是浪费：
 
@@ -1567,7 +1567,7 @@ python self-conf-skills/run/surge/audit_routing_coverage.py <profile>
 | `hijack-dns` 没穷举全部解析器 | `:53` 地址空间无限，永远列不全。覆盖常见 6 个够用 |
 | 自建 DNS 服务器上的明文查询 | 那是你自己控制的链路，不是第三方 |
 
-> 📌 判断标准始终是同一条：**这条明文通路是否"必然会被走到"？**
+> 📌 判断标准始终是同一条：**这条明文通路是否“必然会被走到”？**
 > 一次性、可控、且能说清收益的通路，不算必须消除的泄露面。
 
 ---
@@ -1581,7 +1581,7 @@ python self-conf-skills/run/surge/audit_routing_coverage.py <profile>
 
 ---
 
-用户说"leak test 显示 china telecom / 联通"时，**第一个动作不是改配置，是把"运营商解析器"这条路径实测出来**。配置层能证明的只有"我声明的上游不会产生这个应答"，剩下的必须落到网络层。
+用户说“leak test 显示 china telecom / 联通”时，**第一个动作不是改配置，是把“运营商解析器”这条路径实测出来**。配置层能证明的只有“我声明的上游不会产生这个应答”，剩下的必须落到网络层。
 
 **⓪ 先确认链路（不做这步，后面全是白做——见坑 11）。** 问清「哪台设备 / Wi-Fi 还是蜂窝 / 谁是 DNS」。两条链路的实测对象不同：
 
@@ -1590,7 +1590,7 @@ python self-conf-skills/run/surge/audit_routing_coverage.py <profile>
 | 家庭网 + 旁路由（OpenClash/mihomo） | 被透明重定向到旁路由，返回 **Fake IP `198.18.x`** | 逐个问外部解析器同一域名（见 ③） |
 | **运营商蜂窝** | 被运营商重定向到**它自己的递归解析器**；或直接不通 → 掉到系统 DNS | 见 ④ 的「蜂窝变体」 |
 
-**① 先算 IP 归属**（`curl -s https://ipinfo.io/<ip>/json`）。`org` 里带哪个运营商，就直接排除掉所有非该运营商的上游。**这一步常常一下就把范围锁到"没走到 profile 声明的上游"。**
+**① 先算 IP 归属**（`curl -s https://ipinfo.io/<ip>/json`）。`org` 里带哪个运营商，就直接排除掉所有非该运营商的上游。**这一步常常一下就把范围锁到“没走到 profile 声明的上游”。**
 
 **② 看设备自己网络的 DNS/网关**（Windows：`netsh interface ipv4 show dnsservers` / `show config`）。
 
@@ -1601,27 +1601,27 @@ for s in 223.5.5.5 119.29.29.29 1.1.1.1 8.8.8.8 <可疑IP> 192.168.2.1; do nsloo
 若**所有**外部解析器都返回同一个 `198.18.x.x`（mihomo/Clash 默认 Fake IP 段），说明明文 :53 被旁路由吃掉了。
 **关键副作用：Egern 的 bootstrap 也就此失效**（拿回的是一张 Fake IP，不是可用应答），而官方规定 bootstrap 失败就**自动使用系统 DNS** → 运营商。
 
-**④ 用 `whoami.akamai.net` 直接问出某条路径的真实递归方**（Akamai 会回显"它看到的解析器出口 IP"）：
+**④ 用 `whoami.akamai.net` 直接问出某条路径的真实递归方**（Akamai 会回显“它看到的解析器出口 IP”）：
 ```bash
 nslookup -type=A whoami.akamai.net 192.168.2.1      # 真实出口：如 219.128.79.150（中国电信广州）
 nslookup -type=A whoami.akamai.net 192.168.2.168    # 若返回 198.18.x 说明被 fake-ip 吃掉，看不到真实出口
 ```
-把回显 IP 和用户报的 IP 对比（同运营商/同段 = 同一条路径），**结论就从"怀疑"变成"实锤"**。
+把回显 IP 和用户报的 IP 对比（同运营商/同段 = 同一条路径），**结论就从“怀疑”变成“实锤”**。
 
 **④-蜂窝变体（本次真正用上的，比 ③④ 更通用）**：手机在运营商蜂窝上时，你没法从电脑去探测它那条链路，所以**只能"改一行、复测"**。最有效的一个实验是**把 `bootstrap` 换成一个可辨识的国内公共 DNS**（如 `180.76.76.76` 百度），复测 leak test：
 
 | 结果 | 结论 |
 |---|---|
-| 归属变成 **Baidu/百度** | bootstrap 在应答且可用 ⇒ 原来的"运营商"来自 **bootstrap 全失败 → 系统 DNS** |
+| 归属变成 **Baidu/百度** | bootstrap 在应答且可用 ⇒ 原来的“运营商”来自 **bootstrap 全失败 → 系统 DNS** |
 | **仍是 China Telecom** | 明文 :53 被运营商**透明重定向**（或那次解析根本没走 bootstrap）⇒ 去查系统级加密 DNS（`hijack_dns` 只劫持 UDP:53，拦不住配置描述文件里的 DoH/DoT） |
 
-**④-蜂窝变体-2**：让用户核对 **设置 → 通用 → VPN与设备管理 → 配置描述文件** 里有没有 DNS/DoH/DoT 描述文件（运营商推的、公司 MDM 推的、1.1.1.1 App 装的）。**存在即绕过 UDP:53**，此时 Egern 无辜。这是"改了半天配置却发现不是配置问题"的高频原因。
+**④-蜂窝变体-2**：让用户核对 **设置 → 通用 → VPN与设备管理 → 配置描述文件** 里有没有 DNS/DoH/DoT 描述文件（运营商推的、公司 MDM 推的、1.1.1.1 App 装的）。**存在即绕过 UDP:53**，此时 Egern 无辜。这是“改了半天配置却发现不是配置问题”的高频原因。
 
 **⑤ 交叉验证测试环境**：Egern 只跑在 Apple 设备上。若 leak test 是在 Windows/安卓上跑的，结果必然是局域网 DNS 的，与 profile 无关 —— 这种情况先问清楚，别改配置。同理，让用户提供 **Egern 自己的 DNS 日志**（它详细记录 DNS 流量）：哪条规则、哪个上游应答的，是唯一能直接证伪/证实的一条证据。
 
-**⑥ 能治本的路由器侧动作**：把主路由 WAN/LAN 的 DNS 从"自动获取（= 运营商）"改成 `223.5.5.5`/`119.29.29.29`。这样即使将来任何客户端回退到 `system`，落点也不再是运营商。
+**⑥ 能治本的路由器侧动作**：把主路由 WAN/LAN 的 DNS 从“自动获取（= 运营商）”改成 `223.5.5.5`/`119.29.29.29`。这样即使将来任何客户端回退到 `system`，落点也不再是运营商。
 
-⚠️ **`vif_only` 语义官方只有一句"仅虚拟网接口模式，默认 false"，无法确认细节。** 用户配置里若出现**非默认值**（`true`），只能当作 A/B 候选单独排除，**不要凭猜测替用户改**（常见于把机场模板当基线改的场景）。
+⚠️ **`vif_only` 语义官方只有一句“仅虚拟网接口模式，默认 false”，无法确认细节。** 用户配置里若出现**非默认值**（`true`），只能当作 A/B 候选单独排除，**不要凭猜测替用户改**（常见于把机场模板当基线改的场景）。
 
 ---
 
@@ -1644,7 +1644,7 @@ nslookup -type=A whoami.akamai.net 192.168.2.168    # 若返回 198.18.x 说明�
 |:---|:-----------|:-------|
 | `default-nameserver` | `223.5.5.5` · `119.29.29.29` | **仅**解析下面那些 DoH 端点**自身的域名**（引导）|
 | `nameserver` | `https://dns.cloudflare.com/dns-query` · `https://dns.google/dns-query` | 主解析器（业务域名）|
-| `fallback` | 同上（`routing` 有，`lazy` 未设）| 主解析器被判定为"境外答案"时的备用 |
+| `fallback` | 同上（`routing` 有，`lazy` 未设）| 主解析器被判定为“境外答案”时的备用 |
 | `fallback-filter` | `geoip: true` | 判定规则：答案 IP 落在境外 ⇒ 改用 `fallback` |
 | `proxy-server-nameserver` | 国内 DoH | 解析**代理节点自己的域名** |
 | `direct-nameserver` | 国内 DoH | 解析 **DIRECT 出站**的域名 |
@@ -1743,11 +1743,11 @@ IP6 2001:db8::2 > 2400:3200::1.53: AAAA? www.google.com               ← ❌ �
 5. 停止抓包
 ```
 
-只在"已经跑了一阵"的状态下抓，面① 已经被掩盖了。
+只在“已经跑了一阵”的状态下抓，面① 已经被掩盖了。
 
 #### 4 · 五类泄露面 · 定位与收口
 
-归并口径：**谁触发了一次明文查询**。同一类"现象"可能来自不同触发者，
+归并口径：**谁触发了一次明文查询**。同一类“现象”可能来自不同触发者，
 修法完全不同 —— 所以按触发者分，不按现象分。
 
 | # | 触发者 | 面 | 本仓现役状态 |
@@ -1790,7 +1790,7 @@ grep -A3 '^  nameserver:' clash/profiles/*.yaml
 
 ⚠️ **方案 A 是取舍不是遗漏**：引导解析在机制上**不可能消除**，
 只能把它限制在「只解析端点自己的域名」这一点上。
-**这属于"可接受的取舍"**（见 §10）—— 判断标准是「这条通路是否**必然会被走到**」：
+**这属于“可接受的取舍”**（见 §10）—— 判断标准是「这条通路是否**必然会被走到**」：
 面① 是必然的，但它只带出端点域名，不带出用户访问了什么。
 
 **验证脚本**：`self-conf-skills/gates/clash/check_structure.py`（守 ipv6 与结构，不判引导）；
@@ -1856,7 +1856,7 @@ tun:
 
 ⚠️ **`dns-hijack` 拦不住 DoH**（走 443，不是 53）。
 设备自己配了 DoH 的话，这条面仍然敞开 —— 但那时流量是加密的，
-不算"明文泄露到运营商"，除非你要统一管控。
+不算“明文泄露到运营商”，除非你要统一管控。
 
 ⚠️ 前提：设备流量必须**经过运行 mihomo 的那台机器**（旁路由 / 网关场景）。
 旁路设备走另一条物理链路时，TUN 再怎么劫持也看不见。
@@ -1875,7 +1875,7 @@ grep -A3 'dns-hijack' clash/profiles/*.yaml
 
 **表现**：明文（或至少多余一次）解析，查询的域名是**你要访问的站点**。
 
-**机制**：**IP 类规则没带 `no-resolve`，就会为了"判断这个域名是不是某个 IP 段"
+**机制**：**IP 类规则没带 `no-resolve`，就会为了“判断这个域名是不是某个 IP 段”
 而强制先解析一次。** 这条与 Surge / Egern 侧同构，但**落点不同**：
 
 | 内核 | 写法 |
@@ -2014,7 +2014,7 @@ curl -s https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/mihomo-
 
 > 🔴 **六个面里只有一个有门禁。** 这不是文档遗漏，是**本仓 mihomo 侧的现状**：
 > 现有四道 clash 门禁守的是**结构 / 两形态一致 / 脚本静态一致 / 生成物新鲜度**，
-> **没有一道是"防泄露语义"审计器**。
+> **没有一道是“防泄露语义”审计器**。
 > 姊妹仓 Surge 侧有 `check_surge_dns.py`（12 项判据）、Egern 侧有 `check_egern_dns.py`
 > —— **mihomo 侧缺这一层**。定位泄露面因此必须靠机制推导 + 抓包实测。
 
@@ -2049,7 +2049,7 @@ mihomo 侧的健康检查与延迟测试 URL（`proxy-providers.*.health-check.u
 把 `https://www.gstatic.com/generate_204` 排除在探测之外 ——
 它是**连通性探测目标，不是规则集资源**，可达性检查不该探测它。
 
-#### 5.3 一个高频的"不是配置问题"
+#### 5.3 一个高频的“不是配置问题”
 
 若本机或旁路上**另有**一台跑着 mihomo / OpenClash 的设备，
 你从电脑探测到的 `:53` 可能被**透明重定向**到它 ——
@@ -2064,7 +2064,7 @@ for s in 223.5.5.5 119.29.29.29 1.1.1.1 8.8.8.8; do nslookup www.qq.com "$s"; do
 #### 6 · ③′ IPv6 泄露面（本仓特有，Surge / Egern 侧无对应物）
 
 ⭐ **这一节是 mihomo 侧独有的。** Surge / Egern 侧的 `ipv6: false` 只影响
-"是否返回 AAAA"，它们**没有 TUN** ⇒ 不存在"绕过 TUN"这条通路。
+“是否返回 AAAA”，它们**没有 TUN** ⇒ 不存在“绕过 TUN”这条通路。
 mihomo 侧因为**有 TUN**，IPv6 的两件事会叠加成一个真正的泄露面。
 
 #### 6.1 机制：两个开关，缺一个就漏
@@ -2087,11 +2087,11 @@ mihomo 侧因为**有 TUN**，IPv6 的两件事会叠加成一个真正的泄露
 | 现象 | 说明 |
 |:---|:---|
 | leak test 显示**你的真实 IPv6 地址**（不是节点出口）| 最常见 |
-| 站点测到"美国 IPv6"而你节点在日本 | 出口 IP 与节点不符 |
+| 站点测到“美国 IPv6”而你节点在日本 | 出口 IP 与节点不符 |
 | 部分站点能开、部分超时 | 双栈站点优先 IPv6，那条路没代理 |
 | **只有 IPv4 的站点完全正常** | 印证是 IPv6 侧的问题 |
 
-⚠️ 误诊风险：这些现象也像"节点挂了"或"分流错了"。
+⚠️ 误诊风险：这些现象也像“节点挂了”或“分流错了”。
 **区分方法**：IPv4 侧（同一个站点的 A 记录）走代理正常，只有 IPv6 侧露馅 ⇒ 面③′。
 
 #### 6.3 定位方法
@@ -2145,7 +2145,7 @@ if dns.get("ipv6") is not False:
 
 ⚠️ 用的是 **`is not False`** ⇒ **键缺失也算不过**。这是刻意的：
 `ipv6: false` 虽等于 mihomo 默认值，但**必须显式声明**（对齐面纪律：
-让"四份对拍看文件即知"，不用查各内核默认值）。
+让“四份对拍看文件即知”，不用查各内核默认值）。
 
 ⭐ **面③′ 是六个面里唯一有门禁的。** 其余五面都没有 —— 见 §4.6。
 
@@ -2209,24 +2209,24 @@ if dns.get("ipv6") is not False:
 > - 堵了 ③④⑤③′，但 `fallback` 写明文 ⇒ 每次 geoip 判定命中就**必然**明文查一次（面②）；
 > - 堵了 ②④⑤③′，但旁路设备直发 `:53` ⇒ 那些设备**必然**用运营商 DNS（面③）。
 >
-> **"堵了大部分"没有意义** —— 泄露是**或**关系，不是**且**关系：
+> **“堵了大部分”没有意义** —— 泄露是**或**关系，不是**且**关系：
 > 任何一条通路存在，查询就会从那条路出去，而且**必然会被走到**
 > （只要触发条件出现：冷启动 / 判定命中 / 设备开机 / 访问双栈站点）。
 >
 > 唯一的例外是面①：它是**机制上不可能消除**的引导查询，
-> 只能靠"限定它只解析端点自己的域名"把代价压到最小。
+> 只能靠“限定它只解析端点自己的域名”把代价压到最小。
 > 所以严格说是**五类必须全堵 + 一类必须接受并收窄**。
 
 #### 9.2 由此得到的一条判断标准
 
-> **判断一条通路是否必须消除的标准只有一条：它是否"必然会被走到"。**
+> **判断一条通路是否必须消除的标准只有一条：它是否“必然会被走到”。**
 >
 > 一次性、可控、且能说清收益的通路（面① 的引导查询），不算必须消除的泄露面；
 > 有明确触发条件、且会反复发生的通路（其余五类），**必须堵**。
 
 #### 9.3 ⚠️ 本仓 mihomo 侧的一个结构性缺口
 
-把 §4.6 的结论再说一遍，因为它影响上面所有的"已收口"判断：
+把 §4.6 的结论再说一遍，因为它影响上面所有的“已收口”判断：
 
 > **六个面里只有面③′ 有门禁。** 现有四道 clash 门禁守的是
 > 结构 / 两形态一致 / 脚本静态一致 / 生成物新鲜度 —— **没有一道是防泄露语义审计器**。
@@ -2239,20 +2239,20 @@ if dns.get("ipv6") is not False:
 > Egern 侧有 `check_egern_dns.py` + `audit_ruleset_noresolve.py`。
 > **mihomo 侧缺这一层** —— 这是整合后最值得补的一块。
 
-#### 10 · 边界：什么情况不该"修"
+#### 10 · 边界：什么情况不该“修”
 
 不是所有明文 `:53` 都必须消除。以下属**可接受的取舍**，纠结它们是浪费：
 
 | 情况 | 为什么可接受 |
 |:-----|:-------------|
-| **引导解析**（`default-nameserver` 解析 DoH 端点域名）| 机制上不可能消除。本仓已把它限定为"只解析端点自己的域名"，实测确认过（§4.1）|
+| **引导解析**（`default-nameserver` 解析 DoH 端点域名）| 机制上不可能消除。本仓已把它限定为“只解析端点自己的域名”，实测确认过（§4.1）|
 | 设备用 DoH 直连（不经 mihomo）| DoH 本身加密，不算明文泄露。除非你要统一管控 |
 | 企业内网 DNS（`192.168.x.1:53`）| 那是本地网络的一部分，不是"泄露到运营商" |
 | `dns-hijack` 没穷举全部解析器 | `:53` 地址空间无限，列不全。用 `any:53` 才是正解 |
 | 自建 DNS 服务器上的明文查询 | 那是你自己控制的链路，不是第三方 |
 | 见到 `198.18.x.x` | **不是泄露** —— 是 fake-ip，说明查询被 mihomo 接住了 |
 
-> 📌 判断标准始终是同一条：**这条明文通路是否"必然会被走到"？**
+> 📌 判断标准始终是同一条：**这条明文通路是否“必然会被走到”？**
 > 一次性、可控、且能说清收益的通路，不算必须消除的泄露面。
 
 ---
@@ -2281,13 +2281,13 @@ mihomo 的 fake-ip 模式先返回假 IP、等连接建立时再按域名分流�
 **Q：`ipv6: false` 是默认值，为什么门禁要求必须写？**
 
 判据用 `is not False` ⇒ **键缺失也算不过**。理由是对齐面纪律：
-显式声明键不适用"默认值就不写"，让四份 profile 对拍**看文件即知**，
+显式声明键不适用“默认值就不写”，让四份 profile 对拍**看文件即知**，
 不用去查各内核默认值。Surge / Egern 侧同一条纪律。
 
 **Q：`routing` 版有 3 条 IP 规则缺 `no-resolve`，要补吗？**
 
 先看顺序再决定。`routing` 的 `cn`（域名集）排在 `geoip-cn`（IP 集）**之前**
-⇒ 多数国内域名已被 `cn` 接住，缺 `no-resolve` 的代价只是"漏网的多解析一次"。
+⇒ 多数国内域名已被 `cn` 接住，缺 `no-resolve` 的代价只是“漏网的多解析一次”。
 补是安全的（准入条件满足），但**补完必须实测国内是否仍直连** ——
 本仓已有 mihomo 侧的分流覆盖脚本（闸门 #9），但离线档只按规则集名推演，不能替代实测。见 §4.4.1。
 
@@ -2307,7 +2307,7 @@ mihomo 的 fake-ip 模式先返回假 IP、等连接建立时再按域名分流�
 
 `dns-hijack` 只劫持 `:53`，**拦不住 443 上的 DoH**。
 那条路本身是加密的，不算明文泄露；要统一管控只能在网络层拦 DoH 端点。
-属"要统一管控"的目标，不是"防泄露"的目标。
+属“要统一管控”的目标，不是“防泄露”的目标。
 
 **Q：改完 DNS 段，为什么 `check_min_pair.py` 红了？**
 
