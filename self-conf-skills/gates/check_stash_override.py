@@ -156,6 +156,26 @@ def main():
         else:
             ok.append("%s 组间引用全部可解析" % rel)
 
+        # ④b 自有节点 schema：tailscale 与 mihomo「同名不同集」——
+        #     Stash 官方〈协议类型 · Tailscale〉只有 auth-key / hostname /
+        #     control-url / exit-node / auto-route-disabled / direct-peer-udp；
+        #     mihomo 的 state-dir / accept-routes / ephemeral /
+        #     exit-node-allow-lan-access 在 Stash **不存在**，而从 mihomo 抄过来
+        #     YAML 照样解析 ⇒ 静默丢字段不报错（2026-12-06 记录，见 stash.md §3.4）。
+        STASH_TS_KEYS = {"name", "type", "auth-key", "hostname", "control-url",
+                         "exit-node", "auto-route-disabled", "direct-peer-udp"}
+        for px in (d.get("proxies") or []):
+            if not isinstance(px, dict) or px.get("type") != "tailscale":
+                continue
+            extra = sorted(set(px.keys()) - STASH_TS_KEYS)
+            if extra:
+                bad.append("%s tailscale 节点 `%s` 含键 %s —— 不是 Stash 的 Tailscale 字段"
+                           "（与 mihomo 同名不同集，抄 mihomo 的会被静默丢弃）"
+                           % (rel, px.get("name"), extra))
+            else:
+                ok.append("%s tailscale 节点 `%s` 字段 ⊆ Stash 官方 schema"
+                          % (rel, px.get("name")))
+
         # ⑤ 规则引用 + 末条 MATCH
         bad_set, bad_out = [], []
         for r in rules:

@@ -236,11 +236,69 @@ def main():
         # 避免替用户做决定或与客户端设置冲突。
         out.pop("tun", None)
 
+        # 🛰️ Tailscale 排除守卫（生成期兜底，2026-12-06）：
+        #   js 侧的守卫（routing.js return 前 / lazy.js 的 NOJUNK）只覆盖**脚本自己
+        #   生成的组**；而静态模板独有的三档组（Low Mult. / Auto / High Mult.）是
+        #   inherit_template_only 从旧静态文件**继承**进来的，js 看不到 —— 实测
+        #   ENABLE_TAILSCALE=true 时 Auto 组（无倍率标记即可入池）会误纳 Tailscale，
+        #   而 Auto 在 Smart 回落链 [Low, Auto, High] 上 ⇒ 会被健康检查反复拉起、
+        #   甚至被选成总出口（mihomo 对目标不在 Tailnet 路由内直接报错不回退）。
+        #   判定以「生成结果里是否真的存在 tailscale 型节点」为准（不解析 js 常量），
+        #   对**全部组**统一补排除；判定语义与 mihomo 运行时一致：
+        #   命中 filter 且不命中 exclude-filter 才进池。守卫幂等：补过之后
+        #   filter 不再命中 TS_NAME，下次继承不会叠加。
+        _TS_NAME = "Tailscale"
+        _has_ts = any((p or {}).get("type") == "tailscale"
+                      for p in (out.get("proxies") or []))
+        if _has_ts:
+            for g in groups:
+                flt = g.get("filter")
+                if not flt:
+                    continue
+                try:
+                    _hit = re.search(flt, _TS_NAME)
+                except re.error:
+                    _hit = False
+                if not _hit:
+                    continue
+                _exc = g.get("exclude-filter")
+                if _exc:
+                    try:
+                        if re.search(_exc, _TS_NAME):
+                            continue          # 已被 exclude-filter 排除
+                    except re.error:
+                        pass
+                if flt.startswith("(?i)"):
+                    g["filter"] = "(?i)(?!.*%s)%s" % (_TS_NAME, flt[4:])
+                else:
+                    g["filter"] = "(?!.*%s)%s" % (_TS_NAME, flt)
+
         order = ["ipv6", "proxy-providers", "proxy-groups", "rule-providers", "rules", "dns"]
         rest = [k for k in out if k not in order]
         final = {k: out[k] for k in order if k in out}
         for k in rest:
             final[k] = out[k]
+
+        # 🛰️ 自检：开启 Tailscale 时，任何组都不得把它收进池（含继承组）。
+        #    这条写在落盘**之前**，让 build_profiles 自己失败，而不是生成一个
+        #    「能被选成总出口的 tailscale」再靠人眼发现。
+        if _has_ts:
+            for g in groups:
+                flt = g.get("filter")
+                if not flt:
+                    continue
+                _in = bool(re.search(flt, _TS_NAME))
+                _exc = g.get("exclude-filter")
+                if _in and _exc:
+                    try:
+                        if re.search(_exc, _TS_NAME):
+                            _in = False
+                    except re.error:
+                        pass
+                if _in:
+                    raise SystemExit("  !! 组 `%s` 的 filter 会命中 %s —— "
+                                     "Tailscale 不得进入任何 include-all 池"
+                                     % (g.get("name"), _TS_NAME))
 
         body = yaml.dump(final, Dumper=Dumper, allow_unicode=True,
                          default_flow_style=False, sort_keys=False, width=250, indent=2)

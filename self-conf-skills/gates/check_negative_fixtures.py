@@ -411,9 +411,46 @@ def main():
             "应为 format=mrs")
         passed += c15
 
+        # 16 路 Tailscale 开关守卫·clash-routing 排除守卫被废
+        #      2026-12-06 实测：开启 ENABLE_TAILSCALE 时，静态模板继承的三档组
+        #      不在 js 守卫覆盖内（Auto 会误纳）——生成器侧已修；本用例守 js 侧
+        #      守卫本身不被回归（废掉后 Other Regions / Taiwan 等会误纳）。
+        c16 = _case(
+            "Tailscale·clash-routing 排除守卫被废",
+            lambda: _mutate(
+                os.path.join(sb, "clash", "override", "clash-routing.js"),
+                '        g.filter = "(?i)(?!.*" + TS_NAME + ")" + g.filter.slice(4);',
+                '        g.filter = g.filter;  // 守卫已废'),
+            [PY, os.path.join(GATES, "clash", "check_tailscale_exclusion.py"), sb],
+            "会把 Tailscale 收进池")
+        passed += c16
+
+        # 17 路 Tailscale·Stash 侧抄了 mihomo 的键（同名不同集，静默丢字段）
+        c17 = _case(
+            "Tailscale·stash 抄 mihomo 独有键 state-dir",
+            lambda: _mutate(
+                os.path.join(sb, "stash", "override", "stash-lazy.stoverride"),
+                "  - name: Tailscale\n    type: tailscale\n",
+                "  - name: Tailscale\n    type: tailscale\n    state-dir: ./ts\n"),
+            [PY, os.path.join(GATES, "check_stash_override.py"), sb],
+            "不是 Stash 的 Tailscale 字段")
+        passed += c17
+
+        # 18 路 Tailscale·clash 侧抄了 Stash 独有键（同名不同集反向）
+        c18 = _case(
+            "Tailscale·clash 抄 Stash 独有键 auto-route-disabled",
+            lambda: _mutate(
+                os.path.join(sb, "clash", "override", "clash-lazy.js"),
+                '      type: "tailscale",\n      udp: true,',
+                '      type: "tailscale",\n      udp: true,\n      "auto-route-disabled": true,'),
+            [PY, os.path.join(GATES, "clash", "check_tailscale_exclusion.py"), sb],
+            "不是 mihomo 的 Tailscale 字段")
+        passed += c18
+
+
         # ⚠️ 用例总数从用例本身派生，别写魔数：原先写死 `6`，加用例时必须同步改两处
         #    （`passed == 6` 与 `6 - passed`），漏改一处就会出现「明明全过却判负」。
-        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13, c14, c15))
+        total = sum(1 for _ in (c1, c2, c3, c4, c5, c6, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18))
         print("\nTOTAL: %d discriminating, %d not" % (passed, total - passed))
         return 0 if passed == total else 1
     finally:

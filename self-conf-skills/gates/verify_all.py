@@ -667,6 +667,7 @@ def build_gates():
     add('clash 头注数字新鲜度', [PY, 'self-conf-skills/gates/clash/check_header_numbers.py'])
     add('clash 规则集生成物', [PY, 'self-conf-skills/run/clash/build_rules.py', '--check'])
     add('clash 静态 profile 新鲜度', [PY, 'self-conf-skills/run/clash/build_profiles.py', '--check'])
+    add('Tailscale 开关守卫', [PY, 'self-conf-skills/gates/clash/check_tailscale_exclusion.py'])
     add('profile 结构', [PY, 'self-conf-skills/gates/check_structure.py'])
     add('smart 权重口径', [PY, 'self-conf-skills/gates/check_priority_weight.py'])
     add('规则集来源文档同步', [PY, 'self-conf-skills/gates/clash/check_ruleset_doc_sync.py'])
