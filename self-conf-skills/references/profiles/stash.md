@@ -120,6 +120,8 @@ proxies:                      # ⚠️ 不写 #!replace（见 §3.1）
 | `auto-route-disabled` | `true` 关闭自动 Tailnet 路由 | 不填（**默认开**） |
 | `direct-peer-udp` | 配 `dialer-proxy` 时对端 UDP 走本机网络 | 不填 |
 
+> ⚠️ **与 mihomo 的 `type: tailscale` 是「同名不同集」，不能互抄。** 两侧都写 `- name:` + `type: tailscale`，看起来同形，但字段集合不同：Stash **没有** `state-dir` / `accept-routes` / `ephemeral` / `exit-node-allow-lan-access`，却**多**一个 `auto-route-disabled`（且 Stash 默认 auto-route **优先于 rules**）。从 mihomo 直接抄过来，YAML 照样能解析、因此**不会报错**，只会静默丢掉不认识的字段 —— 排障时极难发现。
+
 **首次使用**：代理列表 → 该节点菜单 → Tailscale 页面 → 开始认证 → 浏览器授权 → 返回等状态刷新。
 认证结果按控制服务器保存，之后不必重复登录。
 
