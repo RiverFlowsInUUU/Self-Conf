@@ -65,8 +65,41 @@ function main(config) {
   //    `Other Regions` 同样把信息词写在排除块里，地区组则都不写）。
   //    ⇒ 含地区词的信息节点（如「香港 官网」）会落进对应地区组，这是三内核的
   //      **一致行为**，不是本脚本的疏漏。详见 references/profiles/clash.md §6.4。
+  // ── 0.1 可选：Tailscale（**默认关闭**）──────────────────────────────────
+  //
+  //  为什么默认关：这个节点需要 Tailnet 侧授权才能上线，不用它的用户
+  //  白拿一个"永远连不上"的成员 —— 更糟的是它一旦被选为出口、而目标不在
+  //  Tailnet 路由内，mihomo 会**直接报错、不回退直连**（官方〈出站代理 · Tailscale〉）。
+  //
+  //  打开后本脚本会两件事一起做（缺一不可）：
+  //    ① 往 config.proxies 不加修饰地追加一个节点（订阅原有节点全部保留）；
+  //    ② 把它从所有 include-all 池里排除 —— 否则它会被当普通机场节点测速，
+  //       甚至被 url-test / fallback 选成总出口。
+  //
+  //  启用步骤：把下面的 false 改成 true，重跑 build_profiles.py（静态模板）
+  //  或直接把脚本重新导入客户端（脚本形态）。
+  //
+  //  auth-key：留空则首次有连接走到该节点时，内核在日志打印登录 URL
+  //  （`log-level` 需为 info，否则看不到）；也可以填 Tailscale 后台生成的
+  //  tskey-auth-… 免交互。
+  const ENABLE_TAILSCALE = false;
+  const TS_NAME = "Tailscale";
+  if (ENABLE_TAILSCALE) {
+    config.proxies.push({
+      name: TS_NAME,
+      type: "tailscale",
+      udp: true,
+      // auth-key: "tskey-auth-xxxx",
+      // hostname: "mihomo",
+      // state-dir: "./tailscale",
+      // exit-node: "100.64.0.1",   // 不配则只能访问 Tailnet 内部
+    });
+  }
+
   const NODIRECT = "^((?!(直连|DIRECT)).)*$";
-  const NOJUNK = "剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB";
+  // 启用 Tailscale 时把自有节点并入排除词（避免被 include-all 池收进测速）
+  const NOJUNK = "剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB"
+    + (ENABLE_TAILSCALE ? "|" + TS_NAME : "");
 
   // 倍率解析：从节点名里抓出「低倍率」数字（0.01 / 0.1 / 0.5 …）。
   //  倍率判据：必须以 `0.` 开头、
@@ -541,6 +574,20 @@ function main(config) {
       "rule-set:RFU-Ads",
     ],
   };
+
+  // ── 末. 启用 Tailscale 时，把它从所有组的 filter 里排除 ──────────────────
+  //
+  //  为什么单独处理：本脚本的地区组 filter 是硬编码正则（不像懒人版复用
+  //  NOJUNK 作为 exclude-filter），而 `Taiwan` 组的正向词表里有 `Tai`，
+  //  会**误命中** `Tailscale` ⇒ 它会被收进测试池、甚至被选成总出口。
+  //  这里统一在 `(?i)` 之后插入一条负向断言，不动原有 filter 结构。
+  if (ENABLE_TAILSCALE) {
+    (config["proxy-groups"] || []).forEach(function (g) {
+      if (g && typeof g.filter === "string" && g.filter.indexOf("(?i)") === 0) {
+        g.filter = "(?i)(?!.*" + TS_NAME + ")" + g.filter.slice(4);
+      }
+    });
+  }
 
   return config;
 }

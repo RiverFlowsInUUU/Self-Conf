@@ -20,6 +20,13 @@
 #
 # 🔒 IPv6 显式关闭（ipv6: false + dns.ipv6: false）：不返回 AAAA 记录，
 #    双栈站点自动回落 IPv4，避免本机真实 IPv6 绕过 TUN 出网。
+#
+# 🛰️ 可选 Tailscale（**默认关闭**，本文件不含该节点）：
+#    它需要 Tailnet 授权才能上线；且一旦被选为出口而目标不在 Tailnet 路由内，
+#    mihomo 会**直接报错、不回退直连**（官方〈出站代理 · Tailscale〉）。
+#    要用：把 override/clash-<版本>.js 顶部的 `ENABLE_TAILSCALE` 改成 true，
+#    重跑本脚本重生成；脚本形态用户直接重新导入脚本即可。
+#    启用后脚本会自动把它排除出所有 include-all 池，不会被 url-test 选成出口。
 # ============================================================================
 
 ipv6: false

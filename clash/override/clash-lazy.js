@@ -36,8 +36,41 @@ function main(config) {
   // 节点过滤口径（与分流版脚本一致）
   //   filter          —— 正向保留，作用于 include-all-proxies
   //   exclude-filter  —— 反向排除，作用于 include-all-proxies
+  // ── 0.1 可选：Tailscale（**默认关闭**）──────────────────────────────────
+  //
+  //  为什么默认关：这个节点需要 Tailnet 侧授权才能上线，不用它的用户
+  //  白拿一个"永远连不上"的成员 —— 更糟的是它一旦被选为出口、而目标不在
+  //  Tailnet 路由内，mihomo 会**直接报错、不回退直连**（官方〈出站代理 · Tailscale〉）。
+  //
+  //  打开后本脚本会两件事一起做（缺一不可）：
+  //    ① 往 config.proxies 不加修饰地追加一个节点（订阅原有节点全部保留）；
+  //    ② 把它从所有 include-all 池里排除 —— 否则它会被当普通机场节点测速，
+  //       甚至被 url-test / fallback 选成总出口。
+  //
+  //  启用步骤：把下面的 false 改成 true，重跑 build_profiles.py（静态模板）
+  //  或直接把脚本重新导入客户端（脚本形态）。
+  //
+  //  auth-key：留空则首次有连接走到该节点时，内核在日志打印登录 URL
+  //  （`log-level` 需为 info，否则看不到）；也可以填 Tailscale 后台生成的
+  //  tskey-auth-… 免交互。
+  const ENABLE_TAILSCALE = false;
+  const TS_NAME = "Tailscale";
+  if (ENABLE_TAILSCALE) {
+    config.proxies.push({
+      name: TS_NAME,
+      type: "tailscale",
+      udp: true,
+      // auth-key: "tskey-auth-xxxx",
+      // hostname: "mihomo",
+      // state-dir: "./tailscale",
+      // exit-node: "100.64.0.1",   // 不配则只能访问 Tailnet 内部
+    });
+  }
+
   const NODIRECT = "^((?!(直连|DIRECT)).)*$";
-  const NOJUNK = "剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB";
+  // 启用 Tailscale 时把自有节点并入排除词（避免被 include-all 池收进测速）
+  const NOJUNK = "剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB"
+    + (ENABLE_TAILSCALE ? "|" + TS_NAME : "");
 
   // 通用健康检查参数
   const HC_URL = "https://www.gstatic.com/generate_204";
