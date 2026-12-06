@@ -1,4 +1,4 @@
-#! version=routing_v1.0.7
+#! version=routing_v1.0.8
 ipv6: false
 vif_only: true
 hijack_dns:

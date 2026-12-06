@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.7
+#! version=lazy_v1.0.8
 # ============================================================================
 # lazy · 懒人版
 #
@@ -102,6 +102,17 @@ dns:
 #       sni: <SNI>
 # ⚠️ 写成域名必然产生一次"本机 + 直连 + 明文"解析（代理还没通）—— 能写 IP 就写 IP。
 proxies: []
+# —— 可选：Tailscale 节点（Egern 2.21.0+；默认注释关闭，不用请勿改动）——
+# 启用：把上一行 `proxies: []` 改成 `proxies:`，再去掉下面 8 行的 `# `。
+# - tailscale:
+#     name: 🕊️ TailScale
+#     interactive_login: false
+#     derp_only: false
+#     auto_add_magic_dns_rule: true
+#     prefer_ipv6: false
+#     accept_incoming: false
+#     advertise_exit_node: false
+# 其余字段（auth key / 出口节点 / 子网路由）在 Egern 界面配置后重新导出，按导出结果补，勿臆造键名。
 # ============================================================================
 # 策略组：3 个分流组 + 1 个订阅槽位
 # ============================================================================

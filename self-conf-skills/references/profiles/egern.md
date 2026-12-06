@@ -855,3 +855,32 @@ Egern profile 常含**超长单行**（`mitm.ca_p12` 的 base64 CA 证书，可�
 - sitemap（找页面用）：`https://doc.egernapp.com/sitemap.xml`
 
 ⚠️ `https://egernapp.com/zh-CN/docs` 和 `/docs/configuration/general` 是 **404**；顶层字段只能从 `configuration/example` 页获取。DNS 页有中文版 `/zh-CN/docs/configuration/dns`。
+
+---
+
+## 可选：Tailscale 节点（Egern 2.21.0+，默认注释关闭）
+
+Egern 2.21.0 起原生支持 Tailscale / Headscale。`lazy.yaml` / `routing.yaml` 里都内嵌了一段**注释掉**的可选节点（`🕊️ TailScale`），默认不生效、对不用的人零影响。
+
+启用：
+1. `lazy.yaml`：把 `proxies: []` 改成 `proxies:`；`routing.yaml`：把注释块里的 `# proxies:` 也取消注释；
+2. 去掉 `# - tailscale:` 及其下 8 个字段前的 `# `；
+3. 在 Egern 里对该节点完成配置（浏览器登录或 auth key）。
+
+```yaml
+proxies:
+- tailscale:
+    name: 🕊️ TailScale
+    interactive_login: false
+    derp_only: false
+    auto_add_magic_dns_rule: true
+    prefer_ipv6: false
+    accept_incoming: false
+    advertise_exit_node: false
+```
+
+- 字段名以 **Egern 自己导出**的为准（下划线风格；与 mihomo 的连字符写法不同，**不能混用**）。
+- `interactive_login: true` 时用浏览器授权登录；auth key、出口节点、子网路由等字段请在界面配置后**重新导出**，按导出结果补，勿臆造键名。
+- 只访问 tailnet：`auto_add_magic_dns_rule: true` 会自动路由 MagicDNS 后缀与可见 peer 地址；当出口跑整机需另配出口节点。
+- Egern 官方文档目前尚未收录该协议的字段表（proxies/example/FAQ 均无），以上结构取自实际导出。
+

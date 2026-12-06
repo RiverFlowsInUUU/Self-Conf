@@ -1,4 +1,4 @@
-#! version=routing_v1.0.7
+#! version=routing_v1.0.8
 # ================================================================ routing（正式版 · 推荐）
 # 结构（与 Surge `routing.conf` 逐行对齐，内容与顺序均对拍）：
 #   ① `dns.forward` 由单条 catch-all 扩为 4 层：
@@ -135,6 +135,18 @@ dns:
 # 要加自己的节点就照下面格式写进 `proxies`；名字里带地区关键词（`HK` / `香港` …）时注意：
 # 显式写在本节的节点不会被地区组的正则筛到。
 # 再往下是你的节点池与分流组；新节点要么写进上面的 `proxies`，要么来自 `Airport` 订阅。
+# —— 可选：Tailscale 节点（Egern 2.21.0+；默认注释关闭，不用请勿改动）——
+# 启用：去掉下面 9 行的 `# `（包括 `proxies:` 那一行）。
+# proxies:
+# - tailscale:
+#     name: 🕊️ TailScale
+#     interactive_login: false
+#     derp_only: false
+#     auto_add_magic_dns_rule: true
+#     prefer_ipv6: false
+#     accept_incoming: false
+#     advertise_exit_node: false
+# 其余字段在 Egern 界面配置后重新导出补上，勿臆造键名。
 policy_groups:
 - select:
     name: Proxy
