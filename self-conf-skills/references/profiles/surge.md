@@ -1690,3 +1690,27 @@ FINAL,Proxy,dns-failed
 
 > ⚠️ Surge 是闭源商业软件，**很多行为没有文档，只能实测**。
 > 本技能里凡是写「实测」的地方都请当作经验值 —— 版本更新后需重新验证。
+
+---
+
+## 可选：Tailscale 节点（默认注释关闭，需用再开）
+
+懒人版 / 分流版的 `[Proxy]` 段都内嵌了一段**注释掉**的 Tailscale 声明（`🕊️ TailScale`），默认不生效、对不用 Tailscale 的人零影响。要用时：
+
+1. 在 `[Proxy]` 段把 `# 🕊️ TailScale = tailscale, section-name=tailscale` 行首的 `# ` 去掉；
+2. 到文件末尾把 `# [Tailscale tailscale]` 段的 `# ` 去掉（用 `interactive-login = true`，不写明文 auth key）；
+3. 在 Surge 里对该策略点一次登录（交互登录，身份只存本机）。
+
+```ini
+[Proxy]
+🕊️ TailScale = tailscale, section-name=tailscale
+
+[Tailscale tailscale]
+interactive-login = true
+hostname = surge-tailscale
+```
+
+- 版本：`tailscale` 策略 iOS 5.20.0+ / Mac 6.7.0+；`interactive-login` 交互登录 iOS 5.21.0+ / Mac 6.8.0+。
+- 只访问 tailnet 内 Peer / 子网：默认即可（MagicDNS 后缀与可见 peer 地址自动路由）。要当出口跑整机互联网：在该段加 `exit-node = <peer名 / 完整DNS名 / 短名 / tailnet IP>`。
+- `section-name` 与 `[Tailscale ...]` 段名必须**逐字一致**；改名后需重新登录一次。
+- 官方说明：<https://manual.nssurge.com/policies/tailscale.html>
