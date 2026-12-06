@@ -297,6 +297,11 @@ def main():
                 p = [x.strip() for x in rhs.split(",")]
                 if len(p) < 2:
                     continue
+                # tailscale / wireguard 是「参数型」策略，无位置化的 host 字段
+                # （写法 `NAME = tailscale, section-name=xxx`）；p[1] 不是主机名，
+                # 跳过主机名校验；token 等其它凭据判据照旧生效。
+                if p[0].strip().lower() in ("tailscale", "wireguard"):
+                    continue
                 server = p[1]
                 if _IPV4.match(server) or server.startswith("["):
                     continue
