@@ -11,6 +11,9 @@ R1 tag 形状 `^vYYYY-MM-DD$` 且唯一
 R2 资产名 ∈ 固定名集合（三内核 × 两产品线 × 完整/min）且不含版本号样式
 R3 最新那张 Release 的资产 = 当前应发的 12 件（不多不少）
 R4 最新那张 Release 的正文含当前三内核版本号
+R4b 最新那张 Release 正文 `## 适用版本` 声称的最高版本 == 现役头注版本
+   （来历：2026-12-05 正文写「v1.0.7 → v1.0.8」、头注仍 1.0.7 却全绿 ——
+    R4 只查「正文含当前版本号」，1.0.7 恰好在正文里 ⇒ 判据被顺带满足）
 R5 仓库级 Latest 指针指向最新那张 Release
 R6 本地 profile 必须已发出（防「改了配置没发版」整类漏发）
    R6a 若本地 profile 与已发布资产不一致 ⇒ 当日 Release 必须存在
@@ -177,6 +180,26 @@ def main():
     sys.path.insert(0, os.path.join(root, "self-conf-skills", "run"))
     import release_publish as rp                  # 单一真源：资产名与版本口径都从这来
 
+    # ── 0. 判据自检（离线、毫秒级）：先证明 R4b 的解析与比较真的会判负 ────────
+    #    联网判据的判别力没法用 check_negative_fixtures（要有远端），
+    #    故把纯函数的行为直接钉在每次运行里。
+    _cases = [
+        # (正文, 现役版本, 期望是否有问题)
+        ("## 适用版本\n\n- 懒人版 v1.0.7\n- 分流版 v1.0.7\n", {"v1.0.8"}, True),   # 落后
+        ("## 适用版本\n\n- 懒人版 v1.0.8\n- 分流版 v1.0.8\n", {"v1.0.8"}, False),  # 正确
+        ("## 适用版本\n\n- 懒人版 v1.0.7 → v1.0.8\n", {"v1.0.7"}, True),          # 12-05 事故：正文超前
+        ("# 正文里只有 v1.0.8，没有适用版本段\n", {"v1.0.8"}, True),               # 缺段
+        ("## 适用版本\n\n- v1.0.10\n", {"v1.0.10"}, False),                       # 数值比较（字典序会错）
+        ("## 适用版本\n\n- v1.0.9\n", {"v1.0.10"}, True),                         # 数值比较（字典序会错）
+        ("## 适用版本\n\n- v1.0.8\n\n## 附注\n\n历史：v1.1.0 计划中\n", {"v1.0.8"}, False),  # 段外路线图不误伤
+    ]
+    for body, vers, want_bad in _cases:
+        got = rp.version_claim_problem(body, vers) is not None
+        if got != want_bad:
+            print("❌ 判据自检失败：version_claim_problem(%r, %r) = %s，期望 %s"
+                  % (body[:30], vers, got, want_bad))
+            return 1
+
     p = rp.plan(root)
     want_assets = set(p["assets"])
     want_vers = set(p["versions"].values())
@@ -223,6 +246,9 @@ def main():
     judge(not missing_v, "%s: 正文含当前版本号 %s" % (tag, sorted(want_vers)),
           "%s: 正文缺版本号 %s —— 跑 release_publish.py --apply 幂等回写"
           % (tag, missing_v))
+    vp = rp.version_claim_problem(body, want_vers)
+    judge(vp is None, "%s: R4b 正文「适用版本」与头注同号" % tag,
+          "%s: R4b %s" % (tag, vp))
 
     try:
         latest = _api_json("/releases/latest", os.environ.get("GITHUB_TOKEN"), allow_404=True)

@@ -186,6 +186,41 @@ REQUIRED_H2 = "## 适用版本"
 # 变更分列段：至少要有其一（两版都有变更时用「共同变更」，单边时用对应产品线）
 CHANGE_H2 = ("## 共同变更", "## 懒人版变更", "## 分流版变更")
 
+VER_RE = re.compile(r"v\d+\.\d+\.\d+")
+
+
+def _vkey(v):
+    """`v1.0.10` → (1, 0, 10)：按数值比较，不能按字典序（'v1.0.9' > 'v1.0.10'）。"""
+    return tuple(int(x) for x in v[1:].split("."))
+
+
+def claimed_versions(text):
+    """从 `## 适用版本` 段抽出版本号集合。
+
+    ⚠️ 只认这一段：它是 `--init` 按头注自动生成的**版本声明**。全文抓取会被
+       历史引用（「v1.0.6 以来」）与路线图（「计划 v1.1.0」）误伤。
+    """
+    m = re.search(r"^##\s*适用版本\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    return set(VER_RE.findall(m.group(1))) if m else set()
+
+
+def version_claim_problem(text, versions):
+    """`适用版本` 声称的最高版本必须 == 现役头注版本；缺段 / 落后 / 超前都算问题。
+
+    来历（2026-12-05 实测事故）：正文按「v1.0.7 → v1.0.8」写、头注仍是 1.0.7 就发布了
+    —— 旧判据 R4 只查「正文含当前版本号」，而 1.0.7 恰好也在正文里 ⇒ 被判绿。
+    """
+    claimed = claimed_versions(text)
+    want = max(versions, key=_vkey)
+    if not claimed:
+        return "`## 适用版本` 段没有版本号（应为 %s）" % want
+    got = max(claimed, key=_vkey)
+    if got != want:
+        return ("`## 适用版本` 声称 %s，与现役头注 %s 不符"
+                "（正文超前 = 没升号就发；落后 = 忘了改）" % (got, want))
+    return None
+
+
 
 def notes_problems(text, versions):
     """返回说明文件的问题清单；空列表 = 合格。
@@ -209,6 +244,9 @@ def notes_problems(text, versions):
     for v in sorted(versions):
         if v not in text:
             bad.append("正文未出现当前版本号 %s" % v)
+    vp = version_claim_problem(text, versions)
+    if vp:
+        bad.append(vp)
     if "由 commit 自动汇总" in text:
         bad.append("正文含自动汇总的降级标记 —— 那是内部语言，不应发布")
     # title 行的占位符必须是**填过的**（草稿里是 `← …` 的提示语）
