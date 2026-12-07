@@ -112,11 +112,16 @@ def region_groups(groups):
 
 
 def negative_group(groups):
-    for name, body in groups.items():
-        f = body.get("filter")
-        if f and NEG_MARKER in f:
-            return name, f
-    return None, None
+    """返回 (name, filter, hits)。hits = 所有带负向断言的组。
+
+    ⚠️ 有 2 个以上负向组时返回 name=None 且 hits 非空 —— 调用处报歧义并判负，
+       而不是静默取第一个（此前 Smart 加过负向 filter 时就会被当成 Other Regions）。
+    """
+    hits = [(n, b.get("filter")) for n, b in groups.items()
+            if b.get("filter") and NEG_MARKER in b["filter"]]
+    if len(hits) == 1:
+        return hits[0][0], hits[0][1], hits
+    return None, None, hits
 
 
 def main():
@@ -141,8 +146,12 @@ def main():
         print("✅ 本 profile 没有「正向地区组 + 负向断言」结构，无需校验。")
         return 0
 
-    neg_name, neg_filter = negative_group(groups)
+    neg_name, neg_filter, neg_hits = negative_group(groups)
     if not neg_name:
+        if len(neg_hits) > 1:
+            print("❌ 有 %d 个组带负向断言（%s）—— 无法确定哪个是 Other Regions；"
+                  "宁可报错也不静默挑第一个。" % (len(neg_hits), "、".join(n for n, _ in neg_hits)))
+            return 2
         print(f"❌ 发现 {len(pos)} 个正向地区组，但找不到带负向断言（`(?!`）的组。")
         print("   若这是有意设计（例如删掉了 Other Regions），请忽略；否则说明结构变了。")
         return 2

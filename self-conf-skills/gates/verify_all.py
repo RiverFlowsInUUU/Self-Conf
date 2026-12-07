@@ -567,6 +567,9 @@ def build_gates():
     add('min-pair 一致', [PY, 'self-conf-skills/gates/check_min_pair.py'])
     add('版本头注', [PY, 'self-conf-skills/gates/clash/check_version_header.py'])
     add('make_min 自检', [PY, 'self-conf-skills/run/make_min.py', '--selftest'])
+    # OpenClash YAML 生成一致性：openclash/*.yaml 与 *.min.yaml 必须是 build_openclash 的
+    # 确定性输出（防手改后语义恰好同步、却与生成器漂移）。
+    add('OpenClash 生成一致', [PY, 'self-conf-skills/run/build_openclash.py', '--check'])
     # ⚠️ 原「.min 漂移」闸门（make_min --check）已并入 check_min_pair ——
     #    两者只在「空白落位」上分岔，而那不影响配置语义；但保留检测（见该脚本）。
     add('Release 断言', [PY, 'self-conf-skills/gates/check_releases.py'],

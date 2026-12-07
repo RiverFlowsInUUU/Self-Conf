@@ -303,6 +303,10 @@ def main():
                 if p[0].strip().lower() in ("tailscale", "wireguard"):
                     continue
                 server = p[1]
+                # 通用形态：p[1] 若是 `key=value` 参数（如 `exec=/path`、`section-name=x`），
+                # 它不是主机名 —— 真实 server 从不含 `=`。避免逐类型硬编码（本轮踩过两次）。
+                if "=" in server:
+                    continue
                 if _IPV4.match(server) or server.startswith("["):
                     continue
                 if not any(a in server for a in ALLOWED_DOMAINS):
