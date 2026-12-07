@@ -859,15 +859,6 @@
        "clash",
        "stash"
       ],
-      "source": "google-gemini"
-     },
-     {
-      "detail": "仅出现在 ['clash', 'stash'] —— 多为内核机制差异（如 mihomo 拆分/内置），AGENTS.md 明示刻意不对齐",
-      "kind": "partial",
-      "present_in": [
-       "clash",
-       "stash"
-      ],
       "source": "category-ai-chat-!cn"
      },
      {
@@ -994,7 +985,9 @@
      },
      "google-gemini": {
       "clash": "Gemini",
-      "stash": "Gemini"
+      "egern": "Gemini",
+      "stash": "Gemini",
+      "surge": "Gemini"
      },
      "lan": {
       "egern": "DIRECT",
@@ -1768,6 +1761,13 @@
        "options": [],
        "source": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Gemini/Gemini.list",
        "source_norm": "gemini",
+       "target": "Gemini"
+      },
+      {
+       "kind": "rule_set",
+       "options": [],
+       "source": "https://surge.bojin.co/geosite/google-gemini",
+       "source_norm": "google-gemini",
        "target": "Gemini"
       },
       {
@@ -2574,6 +2574,15 @@
        ],
        "source": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Gemini/Gemini.list",
        "source_norm": "gemini",
+       "target": "Gemini"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [
+        "update-interval=604800"
+       ],
+       "source": "https://surge.bojin.co/geosite/google-gemini",
+       "source_norm": "google-gemini",
        "target": "Gemini"
       },
       {

@@ -1,4 +1,4 @@
-#! version=routing_v1.0.8
+#! version=routing_v1.0.9
 ipv6: false
 vif_only: true
 hijack_dns:
@@ -318,6 +318,11 @@ rules:
 - rule_set:
     name: Gemini
     match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Gemini/Gemini.list
+    policy: Gemini
+    update_interval: 604800
+- rule_set:
+    name: google-gemini
+    match: https://surge.bojin.co/geosite/google-gemini
     policy: Gemini
     update_interval: 604800
 - rule_set:

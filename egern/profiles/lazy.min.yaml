@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.8
+#! version=lazy_v1.0.9
 ipv6: false
 vif_only: true
 hijack_dns:
