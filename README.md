@@ -42,8 +42,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 键名机制不同，`respect-rules` 静默失效，DNS 直连境外，解析超时。
 请用上表两份 `.stoverride`。
 
-🕊️ **Tailscale（可选，默认关闭）**：Surge / Egern / mihomo 三端配置里都附了一段**注释掉**的 Tailscale 节点示例（mihomo 是 `ENABLE_TAILSCALE = false` 开关），Stash 见其文档。
-不用它的人完全无感；要用时按各 profile 的注释提示开启（Egern 需 **2.21.0+**，字段以 App 实际导出为准）。
+🕊️ **Tailscale**：可选，默认关闭（各 profile 内注释示例；Egern 需 2.21.0+）。
 
 ## 🧭 井然有序
 
@@ -105,8 +104,6 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 
 操作手册。逐键语义。审计判据。发版规矩。
 尽在 [`AGENTS.md`](AGENTS.md)。
-
-> 🧩 **OpenClash（Smart 内核，归 mihomo 一派）**：给现成 mihomo YAML —— 分流版 [`openclash/routing.min.yaml`](openclash/routing.min.yaml)、懒人版 [`openclash/lazy.min.yaml`](openclash/lazy.min.yaml)（精简版，喂 OpenClash）；同目录另有**带注释版** `openclash/routing.yaml`、`openclash/lazy.yaml`（人看）。两者与 mihomo 各版一致，仅自动组换成**真 `smart` + `policy-priority` 权重**（不用倍率分档）。需内核选 Smart；`policy-priority` 方向与 Surge 相反（<1 降、>1 升）。
 
 ---
 
