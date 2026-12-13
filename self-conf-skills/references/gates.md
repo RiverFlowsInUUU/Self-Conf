@@ -300,7 +300,7 @@ README 下载表四侧齐全 · DIFFERENCES 有含四侧列的对照表 · AGENT
 | 断言 | 内容 | 实测依据 |
 |:--|:--|:--|
 | F1 | `clash` 与 `stash` 规则**逐字相同**（**含 `no-resolve` 等 options**） | 27/27、13/13 |
-| F2 | `clash` 与 `stash` 组**逐字段相同**（除 `filter`/`exclude-filter`） | 25 组、3 组 |
+| F2 | `clash` 与 `stash` 组**逐字段相同**（除 `filter`/`exclude-filter`）；「自动选优族」按 `SMART_REPR` 做表示层映射（stash=smart / clash=url-test·fallback，仍逐字比 filter/icon/hidden） | 22 组、3 组 |
 | F3 | rule-provider **键集合与序列**相同 + **逐字段**相同（除 `format`/`url`/`path`/`type`） | 25 份、10 份 |
 | F4 | `surge` 与 `egern` **组名序列**相同 | 23 组、4 组 |
 | F5 | 四侧**规则集去向**（source→target）一致，且 source 必须**四侧齐全**（单侧独有的形态另登记） | 齐全 21 · 单侧独有 5 · 并集 26 ／ 齐全 9 · 单侧独有 3 · 并集 12 |
@@ -345,7 +345,7 @@ README 下载表四侧齐全 · DIFFERENCES 有含四侧列的对照表 · AGENT
 | 类别 | 豁免项 | 为什么刻意 |
 |:--|:--|:--|
 | 组名 | `Airport` 仅 Surge/Egern | 那是它们的**订阅槽位组**（`external`/手填）；Clash 系用 `proxy-providers`，没有这个组 |
-| 组名 | `Auto`/`Low Mult.`/`High Mult.` 仅 Clash/Stash | 倍率**三档**结构；Surge/Egern 的 smart 组用 `policy-priority` 表达同一件事 |
+| 组名 | `Auto`/`Low Mult.`/`High Mult.` **仅 Clash** | mihomo 无 `smart`；Stash 5.1+ 与 Surge/Egern 同为 `smart` + `policy-priority` |
 | 去向 | `rfu-ads`：`surge=REJECT` vs 其余三侧 `AD`（2026-11-22 起 `awavenue-ads` 已移除） | Surge 内置拦截口径直接挂 REJECT；Egern/Clash/Stash 挂 `AD` 组（面板可切 DIRECT）。两者都达成拦截。⚠️ 键名是**等价类归一后**的 canonical 名（`surge-ads`→`rfu-ads`），且**必须登记全四侧** |
 
 ⚠️ **不要为「让闸门变绿」往豁免表里塞条目** —— 豁免表是「刻意差异的登记处」，

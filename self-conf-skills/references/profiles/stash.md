@@ -11,7 +11,7 @@
 > [2 · 键映射：mihomo ↔ Stash](#2--键映射mihomo--stash) ·
 > [3 · 覆写的三条硬约束](#3--覆写的三条硬约束) ·
 > [4 · DNS：端点必须大陆直连可达](#4--dns端点必须大陆直连可达) ·
-> [5 · 倍率三档：Stash 强于脚本之处](#5--倍率三档stash-强于脚本之处) ·
+> [5 · 原生 smart：与 Surge/Egern 同口径](#5--原生-smart与-surgeegern-同口径) ·
 > [6 · 与静态模板的关系](#6--与静态模板的关系) ·
 > [7 · 判据清单](#7--判据清单)
 
@@ -222,35 +222,33 @@ dns: #!replace
 
 ---
 
-## 5 · 倍率三档：Stash 强于脚本之处
+## 5 · 原生 smart：与 Surge/Egern 同口径
 
-`stash-routing.stoverride` 的 `Smart` 用**倍率三档**（`Smart` → `Low Mult.` /
-`Auto` / `High Mult.`），与静态模板 `clash/profiles/routing.yaml` **完全一致**。
+`stash-routing.stoverride` 的 `Smart` 与 6 个地区组用**原生 `type: smart`**
+（Stash **5.1.0**，2026-12-11 正式发布）+ `policy-priority` 五档；
+`stash-lazy.stoverride` 的 `Proxy` 同为 `smart`（单出口，刻意不加权重）。
 
-**为什么脚本做不到、Stash 能做到**：
+**为什么这是最省心的形态**：
 
 | | 求值时机 | 能看到节点名？ | 结果 |
 |:--|:--|:--|:--|
 | mihomo 覆写脚本 | **生成期**（订阅加载时执行一次） | ❌ 看不到 provider 里的节点 | 只能对**内联**节点按倍率**排序**；且 `rateOf` 只认 `0.x` 低倍率，抓不到高倍率 |
-| 静态模板 / Stash | **运行时**（`filter` 每次筛节点时求值） | ✅ 能 | 按倍率**分档**，语义化 |
+| mihomo 主线 | — | — | **没有** `smart` 类型 ⇒ clash 侧只能用 `fallback` + 倍率三档表达 |
+| Stash 5.1+ | **运行时**（`filter` 每次筛节点时求值） | ✅ 能 | 原生 `smart` + `policy-priority`，与 Surge/Egern 同口径 |
 
-档位语义：
+**`policy-priority` 语义（官方〈智能策略组〉）**：
 
-| 组 | 语义 |
-|:--|:--|
-| `Low Mult.` | 倍率 < 1（`0.01` / `0.1` / `0.5`…）· 最省钱，优先 |
-| `Auto` | 正常倍率（节点名无倍率标记） |
-| `High Mult.` | 倍率 > 1（`1.5倍` / `2倍` / `3.0x`…）· 最贵，兜底 |
+- **数值越小优先级越高**（`<1` 提高、`>1` 降低）—— **与 Surge 同向**，与 OpenClash 相反。
+- 格式 `正则:权重`，分号分隔；正则**区分大小写**、匹配节点名任意位置、**按书写顺序首命中**。
+- 五档与 Surge/Egern **同值同序**：`0.01–0.09→0.1` · `0.1–0.4→0.15` · `0.5–0.9→0.5` ·
+  `1.1–10 倍→2`（高倍率降权）。
 
-⚠️ **对齐的是静态模板，不是脚本** —— 改 `Smart` 结构时以 `routing.yaml` 为准
-（`25 组`，而非脚本的 `22 组`；差的 3 个就是这三个子组）。
+**两条硬限制**：
 
-**两条实现注意**：
-
-- 三个子组都 `hidden: true`（不在面板上让人误选）。该键虽未见于官方〈策略组〉正文，
-  但真实 Stash 配置中广泛使用（实测某份社区覆写有 30+ 处 `hidden: true`）。
-- 高倍率必须**紧跟倍率单位**（`倍`/`倍率`/`x`/`X`/`*`），否则会把序号
-  「香港 09」误判成高倍率。正则见该文件内的注释。
+- `smart` 组**只能含实际节点、不能嵌套策略组** ⇒ 旧的 `Low Mult.` / `Auto` / `High Mult.`
+  三个档位组已移除（倍率偏好由 `policy-priority` 承担）。
+- `interval` / `lazy` / `tolerance` 对它**不生效**，故不写；要完全关后台探测可加
+  `benchmark-disabled: true`。
 
 ---
 
@@ -261,15 +259,18 @@ clash/profiles/routing.yaml   ──（结构基准）──▶  stash/override/
 clash/profiles/lazy.yaml      ──（结构基准）──▶  stash/override/stash-lazy.stoverride
 ```
 
-**基准是「静态模板」，不是覆写脚本** —— 因为 Stash 的 `filter` 是运行时求值、
-能看到节点名，能力上等同静态模板（§5）。
+**基准是「组名与语义」，不是逐字结构** —— Stash 5.1+ 用原生 `smart`，
+而 mihomo 没有该类型，故 clash 侧保留 `fallback` + 倍率三档表达同一意图；
+两侧**组数差 3**（那三个档位组），由四侧闸门的表示层映射承认（见下）。
 
 ⚠️ 这是本仓**唯一没有生成器**的派生（Stash 读不了 mihomo 的 JS，见〈为什么 Stash 要单独一份〉）⇒
 改了静态模板的组/规则/次序**必须手工同步**。
 
 **好消息：漏改会被判据抓住** —— `check_four_way_sync.py` 对拍四侧
 （surge · egern · clash · stash），其中 F1 断言 `clash` 与 `stash` 规则**逐字相同**、
-F2 断言组**逐字段相同**、F3 断言 rule-provider 键序列相同。
+F2 断言组**逐字段相同**（「自动选优族」按 `SMART_REPR` 做表示层映射：stash=smart /
+clash=url-test·fallback，但仍**逐字比 filter / exclude-filter / icon / hidden**）、
+F3 断言 rule-provider 键序列相同。
 
 ⚠️ 但它对拍的是**结构**（规则序列 / 组 / 规则集键），**不是每一条注释**：
 头注数字、散文说明改了没同步，判据看不出。**改结构靠判据，改陈述靠人。**
@@ -291,6 +292,6 @@ python self-conf-skills/gates/check_four_way_sync.py   # 四侧意图对拍（cl
 | `check_four_way_sync.py` | 四侧规则逐字相同 · 组逐项相同 · 规则集键序列相同 · 组名差集只含登记的刻意项 · 去向一致 |
 
 **豁免表在 `check_four_way_sync.py` 顶部**（`Airport` 仅 Surge/Egern；
-倍率三档仅 Clash/Stash；两条广告规则的去向差异）—— 新增豁免必须写清为什么刻意。
+倍率三档仅 Clash（mihomo 无 smart）；两条广告规则的去向差异）—— 新增豁免必须写清为什么刻意。
 
 全部判据都已注册进 `verify_all.py`（与 CI 同源）。

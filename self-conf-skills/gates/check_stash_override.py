@@ -64,16 +64,17 @@ OK_BEHAVIOR_FORMAT = {
 BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GLOBAL"}
 
 # 文件 → 期望规模。
-# ⚠️ 分流版是 **25 组**（不是 22）—— 它与 `clash/profiles/routing.yaml` 的**静态形态**
-#    对齐，用的是「倍率三档」结构（Smart → Low Mult./Auto/High Mult.），
-#    而 mihomo 覆写脚本做不到分档、只有 22 组。两者差的就是那 3 个倍率子组。
+# ⚠️ 分流版是 **22 组**（clash 侧是 25 组）—— Stash 5.1 起原生支持 `type: smart`，
+#    倍率偏好改由 `policy-priority` 承担，故不再有 Low Mult./Auto/High Mult. 三个
+#    档位组；mihomo 主线没有 smart，clash 侧仍用「fallback + 三档」表达同一意图
+#    （四侧闸门 F2 的 SMART_REPR 映射承认这一表示层差异）。
 # 数组段里**必须前置插入**的键（唯一例外）：覆写用它「追加自有节点」。
 # 与其余数组相反 —— 其余数组是要替换订阅内容，这一项是要与订阅内容并存。
 # 出处：官方〈覆写配置〉合并规则（数组默认插入到原数组前面 / `#!append` 追加到后面）。
 APPEND_ONLY_ARRAYS = {"proxies"}
 
 FILES = {
-    "stash/override/stash-routing.stoverride": (25, 24, 26),
+    "stash/override/stash-routing.stoverride": (22, 24, 26),
     "stash/override/stash-lazy.stoverride": (3, 10, 13),
 }
 
@@ -139,6 +140,33 @@ def main():
                            % (rel, g.get("name"), str(e)[:80]))
         ok.append("%s filter 正则全部可编译（%d 条）"
                   % (rel, sum(1 for g in groups if g.get("filter"))))
+
+        # ③b policy-priority 的每段「正则:权重」可编译、权重可解析
+        #     （Stash 5.1 新增；写错不会报错，只会静默失效 —— 与 filter 同理必须机器守）
+        prio_n = 0
+        for g in groups:
+            pp = g.get("policy-priority")
+            if not pp:
+                continue
+            prio_n += 1
+            for seg in [x for x in str(pp).split(";") if x.strip()]:
+                rx, sep, w = seg.rpartition(":")
+                if not sep:
+                    bad.append("%s 组 `%s` 的 policy-priority 段缺 ':'：%r"
+                               % (rel, g.get("name"), seg[:40]))
+                    continue
+                try:
+                    re.compile(rx)
+                except re.error as e:
+                    bad.append("%s 组 `%s` 的 policy-priority 正则无法编译：%s"
+                               % (rel, g.get("name"), str(e)[:60]))
+                try:
+                    float(w)
+                except ValueError:
+                    bad.append("%s 组 `%s` 的 policy-priority 权重不是数字：%r"
+                               % (rel, g.get("name"), w))
+        if prio_n:
+            ok.append("%s policy-priority 全部可解析（%d 组）" % (rel, prio_n))
 
         # ④ 组名唯一 + 引用可解析
         names = [g.get("name") for g in groups]

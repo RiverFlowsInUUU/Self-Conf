@@ -449,7 +449,7 @@
       {
        "members": [],
        "name": "Proxy",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [
@@ -1902,28 +1902,9 @@
        "type": "select"
       },
       {
-       "members": [
-        "Low Mult.",
-        "Auto",
-        "High Mult."
-       ],
+       "members": [],
        "name": "Smart",
-       "type": "fallback"
-      },
-      {
-       "members": [],
-       "name": "Low Mult.",
-       "type": "url-test"
-      },
-      {
-       "members": [],
-       "name": "Auto",
-       "type": "url-test"
-      },
-      {
-       "members": [],
-       "name": "High Mult.",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [
@@ -2076,32 +2057,32 @@
       {
        "members": [],
        "name": "Hong Kong",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [],
        "name": "Taiwan",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [],
        "name": "Japan",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [],
        "name": "Singapore",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [],
        "name": "United States",
-       "type": "url-test"
+       "type": "smart"
       },
       {
        "members": [],
        "name": "Other Regions",
-       "type": "url-test"
+       "type": "smart"
       }
      ],
      "rules": [

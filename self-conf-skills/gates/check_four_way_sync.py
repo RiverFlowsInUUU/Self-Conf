@@ -118,9 +118,33 @@ TARGET_EXEMPT = {
 #    出处：根 AGENTS.md「三内核机制差异」+ profiles/clash.md §7。
 GROUP_EXEMPT = {
     "Airport": ("surge", "egern"),
-    "Auto": ("clash", "stash"),
-    "Low Mult.": ("clash", "stash"),
-    "High Mult.": ("clash", "stash"),
+    # 2026-12-13：stash 5.1 起用原生 smart，三个倍率档位组只在 clash 侧存在。
+    "Auto": ("clash",),
+    "Low Mult.": ("clash",),
+    "High Mult.": ("clash",),
+}
+
+# ④ 表示层映射：**同一意图、两种写法**（不是「允许不同」）。
+#
+#   2026-12-13 起 Stash 5.1 正式支持 `type: smart`（官方〈智能策略组〉）+
+#   `policy-priority`（**数值越小优先级越高**，与 Surge 同向）。而 mihomo 主线
+#   没有 smart ⇒ clash 侧只能用 `fallback` + 倍率三档（url-test）表达同一意图。
+#
+#   ⇒ 被映射的组改用**语义断言**，其余组仍逐字段对拍：
+#      · stash 侧必须是 smart（routing 还必须带 policy-priority）
+#      · clash 侧必须存在那三个档位组、且都是 url-test
+#      · stash 侧**不得再出现**那三个档位组（防止回退到旧结构）
+SMART_REPR = {
+    "routing": {
+        "stash_smart": ["Smart"],
+        "clash_only": ["Low Mult.", "Auto", "High Mult."],
+        "require_priority": True,
+    },
+    "lazy": {
+        "stash_smart": ["Proxy"],
+        "clash_only": [],
+        "require_priority": False,
+    },
 }
 
 # ③ 跨内核的 source 归一类别。**按"等价强度"分两张表**，不可混用：
@@ -381,16 +405,60 @@ def main():
         # ── F2：组逐字段相同（除 filter/exclude-filter 两个刻意项）───────
         # ⚠️ 数据源必须是 _raw_groups（原始 YAML 全字段），不能用 IR 的组
         #    —— 后者只含 name/type/members，会让「全字段比对」名不副实。
+        #
+        # ⚠️ 2026-12-13：Stash 5.1 起原生 `type: smart`（官方〈智能策略组〉），
+        #    mihomo 主线没有 smart ⇒ clash 侧只能用 `url-test` / `fallback` 表达。
+        #    故对「自动选优族」按 SMART_REPR 做**表示层映射**：
+        #      · 断言 stash 侧是 smart（routing 还必须带 policy-priority）
+        #      · 断言 clash 侧是 url-test/fallback，且倍率三档仍存在、stash 侧不得再有
+        #      · 映射组只比**语义字段**（filter / exclude-filter / icon / hidden），
+        #        不比实现参数（url / interval / tolerance / policy-priority）
+        #      · 其余组仍**全字段**逐字对拍
         cg = [(g.get("name"), _group_fields(g)) for g in _raw_groups(root, "clash", fam)]
         sg = [(g.get("name"), _group_fields(g)) for g in _raw_groups(root, "stash", fam)]
-        if cg == sg:
-            ok.append("F2 %-7s clash ≡ stash 组逐字段相同（%d 组，除 filter/exclude-filter）"
-                      % (fam, len(cg)))
+        rep = SMART_REPR[fam]
+        cmap, smap = dict(cg), dict(sg)
+        perm = []
+        # 倍率档位组（只应在 clash 侧）
+        for n in rep["clash_only"]:
+            if n not in cmap:
+                perm.append("clash 缺 `%s`（倍率档位组应存在）" % n)
+            elif cmap[n].get("type") != "url-test":
+                perm.append("clash `%s` 应为 url-test（实为 %r）" % (n, cmap[n].get("type")))
+            if n in smap:
+                perm.append("stash 不应再有 `%s`（已由 smart 取代）" % n)
+        # 自动选优族：stash 必须是 smart，clash 必须是 url-test/fallback
+        auto_map = set()
+        for n, cf in cg:
+            sf = smap.get(n)
+            if sf is None:
+                continue
+            if sf.get("type") == "smart":
+                if cf.get("type") not in ("url-test", "fallback"):
+                    perm.append("clash `%s` 应为 url-test/fallback（实为 %r）"
+                                % (n, cf.get("type")))
+                else:
+                    auto_map.add(n)
+                    if rep["require_priority"] and not sf.get("policy-priority"):
+                        perm.append("stash `%s` 是 smart 但缺 policy-priority" % n)
+        # 归一：映射组只比语义字段
+        SEMANTIC = ("filter", "exclude-filter", "icon", "hidden")
+        def _norm(d):
+            return {k: d.get(k) for k in SEMANTIC}
+        cg_n = [(n, (_norm(f) if n in auto_map else f)) for n, f in cg
+                if n not in set(rep["clash_only"])]
+        sg_n = [(n, (_norm(f) if n in auto_map else f)) for n, f in sg]
+        if perm:
+            bad.append("F2 %-7s 表示层映射断言不成立：%s" % (fam, "；".join(perm)))
+        elif cg_n == sg_n:
+            ok.append("F2 %-7s clash ≡ stash（%d 组；其中 %d 个自动组按表示层映射："
+                      "stash=smart / clash=url-test·fallback，语义字段逐字相同）"
+                      % (fam, len(cg_n), len(auto_map)))
         else:
             d = []
-            for i in range(max(len(cg), len(sg))):
-                a = cg[i] if i < len(cg) else ("（缺）", {})
-                b = sg[i] if i < len(sg) else ("（缺）", {})
+            for i in range(max(len(cg_n), len(sg_n))):
+                a = cg_n[i] if i < len(cg_n) else ("（缺）", {})
+                b = sg_n[i] if i < len(sg_n) else ("（缺）", {})
                 if a != b:
                     fields = {k for k in set(a[1]) | set(b[1]) if a[1].get(k) != b[1].get(k)}
                     d.append("%s 差异字段%s => %s vs %s"

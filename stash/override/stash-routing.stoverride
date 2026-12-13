@@ -4,7 +4,7 @@
 #
 #  用途
 #    把任意 Stash 订阅改造成本仓「分流版」结构：
-#      · 25 个策略组 · 24 份规则集 · 26 条规则（2026-11-22 移除 AWAvenue）
+#      · 22 个策略组 · 24 份规则集 · 26 条规则（2026-11-22 移除 AWAvenue）
 #      与 clash/profiles/routing.yaml 对齐（同一套组名、规则次序与防泄露底线）。
 #
 #    这是 clash/override/clash-routing.js 的 **Stash 等价物** —— 但两者机制不同，
@@ -32,7 +32,7 @@
 
 name: 'self-conf · 分流版'
 desc: |-
-  按应用 + 按地区细分：25 个策略组 / 24 份规则集 / 26 条规则（2026-11-22 移除 AWAvenue）。
+  按应用 + 按地区细分：22 个策略组 / 24 份规则集 / 26 条规则（2026-11-22 移除 AWAvenue）。
   与本仓 mihomo 分流版同结构；DNS 防泄露与广告拦截口径一致。
   适用于任意 Stash 订阅 —— 节点自动并入各组，无需填写订阅地址。
 category: 'self-conf'
@@ -61,17 +61,16 @@ proxies:
     type: tailscale
 
 # ════════════════════════════════════════════════════════════════════════════
-#  1. 策略组（25 个）
+#  1. 策略组（22 个）
 # ════════════════════════════════════════════════════════════════════════════
 #
-#  结构与 clash/profiles/routing.yaml **完全一致**（25 组）：
-#    Proxy(select) → Smart(fallback) → 倍率三档(Low Mult./Auto/High Mult.)
-#                                     + 6 个地区组
+#  组名序列与 clash/profiles/routing.yaml 对齐（stash 22 组 / clash 25 组）：
+#    Proxy(select) → Smart(smart) + 6 个地区组（smart）
 #
-#  🧠 Smart 用「倍率三档」而非 clash-routing.js 的单组 fallback ——
-#     因为 Stash 的 `filter` 是**运行时**求值、能看到全部节点名，能做到分档；
-#     而覆写脚本在生成期只执行一次、看不到 provider 节点名，只能排序。
-#     ⇒ 这一处 Stash **比 mihomo 覆写脚本更强**，与静态模板等同。
+#  🧠 Stash 5.1 起原生支持 `type: smart`（按真实流量表现为每个站点选路），
+#     并可用 `policy-priority` 按节点名加权 ⇒ 与 Surge/Egern 同口径。
+#     mihomo 主线**没有** smart，clash 侧只能用 fallback + 倍率三档表达同一意图；
+#     ⇒ 两侧组数差 3（那三个档位组），由四侧闸门的**结构等价映射**承认。
 #
 #  ⚠️ Stash 只有 `include-all`（= proxies + proxy-providers），
 #     **没有** mihomo 的 `include-all-proxies`。故本文件统一用 include-all。
@@ -91,60 +90,26 @@ proxy-groups: #!replace
       - Other Regions
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Proxy.png
 
-  # ── 总出口的「倍率三档」（与 clash/profiles/routing.yaml 同构）─────────────
+  # ── Smart：原生智能策略组（Stash 5.1+）──────────────────────────────────
   #
-  #  🧠 这是 Stash **比 mihomo 覆写脚本更强**的一处：
-  #     `filter` 是运行时求值的，能看到全部节点名 ⇒ 可以按倍率**分档**。
-  #     而 clash-routing.js 在生成期只执行一次、看不到 provider 节点名，
-  #     只能对**内联**节点做「排序」（且它的 rateOf 只认 0.x 低倍率，抓不到高倍率）。
-  #     静态模板能做到的，Stash 同样能做到。
+  #  type: smart —— 按**真实流量表现**为每个站点单独选路（不是单次延迟排序）；
+  #  节点抖动时新连接自动改道，恢复后重新参与；无流量时不主动探测。
   #
-  #  档位语义（与静态模板逐字一致）：
-  #    Low Mult.   倍率 < 1（0.01 / 0.1 / 0.5 …）· 最省钱，优先
-  #    Auto        正常倍率（节点名无倍率标记）
-  #    High Mult.  倍率 > 1（1.5倍 / 2倍 / 3.0x …）· 最贵，兜底
+  #  为什么取代旧的「倍率三档」：smart 组**只能含实际节点、不能嵌套策略组**，
+  #  故 Low Mult./Auto/High Mult. 已移除；倍率偏好改由 `policy-priority` 表达 ——
+  #  五档与 Surge/Egern **同值同序**（低倍率优先、高倍率降权）。
   #
-  #  Smart 是 fallback：按顺序回落，不是择优 —— 低倍率不可用或过慢时自动让位。
+  #  ⚠️ Stash 的 policy-priority：**数值越小优先级越高**（<1 提高、>1 降低），
+  #     与 Surge 同向（与 OpenClash 相反）；正则区分大小写、按书写顺序首命中。
+  #  ⚠️ `interval` / `lazy` / `tolerance` 对 smart 不生效，故不写。
   #
   - name: Smart
-    type: fallback
-    proxies: [Low Mult., Auto, High Mult.]
-    url: https://www.gstatic.com/generate_204
-    interval: 300
+    type: smart
+    include-all: true
+    filter: '(?i)((?!(?:直连|DIRECT|Tailscale)).)*$'
+    exclude-filter: '(?i)(剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale)'
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Auto.png
-
-  # 三个子组都 hidden（不在面板上让人误选）+ include-all + filter。
-  # ⚠️ Stash 没有 `exclude-filter` ⇒ 静态模板里那个独立的排除键，
-  #    这里写成 `^(?!.*(?:信息词))` 前置到 filter 的开头。
-  #    实测（33 个样本、.NET 引擎）：与「filter + exclude-filter」两键式**逐样本等价**。
-  - name: Low Mult.
-    type: url-test
-    hidden: true
-    include-all: true
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])(0\.\d*[1-9]))((?!(?:直连|DIRECT|Tailscale)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-
-  - name: Auto
-    type: url-test
-    hidden: true
-    include-all: true
-    # 两个负向断言：既不是低倍率、也不是高倍率 ⇒ 无倍率标记
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?!.*(?:^|[^\d.])(0\.\d*[1-9]))(?!.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-
-  - name: High Mult.
-    type: url-test
-    hidden: true
-    include-all: true
-    # 高倍率必须紧跟倍率单位（倍/倍率/x/X/*），否则会把序号「香港 09」误判成高倍率
-    filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:^|[^\d.])([1-9]\d*(?:\.\d+)?\s*(?:倍率|倍|x|X|\*)))((?!(?:直连|DIRECT|Tailscale)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
 
   # ── AI 应用组 ─────────────────────────────────────────────────────────────
   - name: ChatGPT
@@ -231,63 +196,51 @@ proxy-groups: #!replace
   #       比 mihomo 侧更严格，是**刻意的改进**而非漂移。
   #
   - name: Hong Kong
-    type: url-test
+    type: smart
     include-all: true
     filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:香港|港|HK|Hong))((?!(?:台|日|韩|新|美)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/HongKong.png
 
   - name: Taiwan
-    type: url-test
+    type: smart
     include-all: true
     filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:台湾|台|TW|Taiwan|Tai|TPE|Taipei))((?!(?:港|韩|新|美|日)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Taiwan.png
 
   - name: Japan
-    type: url-test
+    type: smart
     include-all: true
     # 正向词含机场三字码与城市名：否则「东京 01」「NRT 03」这类节点
     # 既进不了日本组、又被 Other Regions 排除 ⇒ 无组可归。
     filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA))((?!(?:港|台|韩|新|美)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Japan.png
 
   - name: Singapore
-    type: url-test
+    type: smart
     include-all: true
     filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:新加坡|坡|狮城|SG|SGP|SIN|Singapore))((?!(?:台|日|韩|深|美)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Singapore.png
 
   - name: United States
-    type: url-test
+    type: smart
     include-all: true
     # 同上：补美国城市名与机场三字码，避免「LAX 02」「硅谷 03」无组可归。
     filter: '(?i)^(?!.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale))(?=.*(?:美国|美|US|USA|United|States|America|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))((?!(?:港|台|韩|新|日)).)*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/UnitedStates.png
 
   - name: Other Regions
-    type: url-test
+    type: smart
     include-all: true
     # 纯负向：排除 5 个地区组的关键词 + 信息词，剩下的收进来。
     # 信息词写在本组（而非各地区组）是**与 mihomo 脚本一致**的口径：
     # 不含地区词的信息节点在这里被排除，不会进任何组。
     filter: '(?i)^(?!.*(?:香港|港|HK|Hong|台湾|台|TW|Taiwan|Tai|TPE|Taipei|日本|东京|大阪|日|JP|Japan|NRT|HND|KIX|FUK|NGO|OSA|CTS|SDJ|OKA|新加坡|坡|狮城|SG|Singapore|SIN|SGP|美国|美|US|United|States|America|USA|洛杉矶|硅谷|西雅图|芝加哥|达拉斯|凤凰城|阿什本|纽约|迈阿密|波士顿|休斯顿|亚特兰大|拉斯维加斯|圣地亚哥|盐湖城|奥斯汀|波特兰|丹佛|奥克兰|安大略|圣安娜|LAX|SJC|SFO|SEA|ORD|JFK|DFW|IAD|PHX|ATL|BOS|MIA|EWR|LGA|IAH|HOU|DEN|OAK|ONT|SNA|LAS|PDX|DAL|SAN|SLC|MSP))(?!(.*(?:剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|倍率|测试|有效|禁止|邮箱|客服|地址|网站|群组))).+$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    policy-priority: '(?<![\d.])0\.0[1-9]:0.1;(?<![\d.])0\.[1-4]:0.15;(?<![\d.])0\.[5-9]:0.5;[xX](1\.[1-9]|[2-9](\.\d+)?|10)(?!\d):2;(?<![\d.])(1\.[1-9]|[2-9](\.\d+)?|10)(倍率|倍|x|X):2'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/WorldMap.png
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -607,7 +560,7 @@ dns: #!replace
 #  ③ 倍率分档：**Stash 侧做到了，脚本侧做不到** ——
 #     mihomo 覆写脚本在生成期只执行一次、看不到 provider 节点名，故 `Smart` 只能
 #     对**内联**节点按倍率**排序**（且 rateOf 只认 0.x 低倍率，抓不到高倍率）。
-#     Stash 的 `filter` 是运行时求值的 ⇒ 本文件直接照搬静态模板的**三档结构**
+#     Stash 5.1 起用原生 smart 组 ⇒ 倍率偏好由 policy-priority 承担
 #     （Low Mult. / Auto / High Mult.），语义与 clash/profiles/routing.yaml 一致。
 #     ⇒ 这处 Stash **强于** mihomo 覆写脚本，与静态模板等同。
 #

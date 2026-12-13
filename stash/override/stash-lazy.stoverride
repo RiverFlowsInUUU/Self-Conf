@@ -57,23 +57,23 @@ proxies:
 #  1. 策略组（3 个）
 # ════════════════════════════════════════════════════════════════════════════
 #
-#  Proxy  主出口 —— 全池 url-test 自动择优
+#  Proxy  主出口 —— 全池 smart 智能选路（Stash 5.1+）
 #  AI     AI 流量出口 —— 默认随 Proxy，可手动指定
 #  AD     广告拦截 —— 默认 REJECT
 #
 proxy-groups: #!replace
   - name: Proxy
-    type: url-test
+    type: smart
     include-all: true
     # 排除两类不可用节点：
     #   · 直连类（`直连` / `DIRECT`）—— 它们不是真节点
-    #   · 机场信息节点（剩余流量 / 套餐到期 / 官网 …）—— 不可用，会污染测速池
-    # ⚠️ mihomo 侧用独立的 `exclude-filter` 键；**Stash 没有这个键**，
-    #    故把两组词合并成一条 filter 的负向断言。效果等价。
-    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    #   · 机场信息节点（剩余流量 / 套餐到期 / 官网 …）—— 不可用，会污染候选池
+    # ⚠️ Stash 支持独立的 `exclude-filter`（官方〈策略组〉：filter / exclude-filter /
+    #    exclude-type 三键），故与 mihomo 侧同形，不再把两组词塞进一条 filter。
+    # 懒人版只有一个总出口，**刻意不加 policy-priority**（与 Surge/Egern 懒人版一致）。
+    # ⚠️ `interval` / `lazy` / `tolerance` 对 smart 不生效，故不写。
+    filter: '(?i)((?!(?:直连|DIRECT|Tailscale)).)*$'
+    exclude-filter: '(?i)(剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale)'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Proxy.png
 
   - name: AI

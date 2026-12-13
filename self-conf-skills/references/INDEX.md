@@ -23,7 +23,7 @@ grep -n "include-all" self-conf-skills/references/profiles/clash.md
 | mihomo 的组/节点怎么配 | `profiles/clash.md` | `include-all-proxies`(10) · `respect-rules`(7) · `nameserver-policy`(19) |
 | Surge 的键怎么配 | `profiles/surge.md` | `policy-regex-filter`(4) · `extended-matching`(16) · `hijack-dns`(17) |
 | Egern 的段怎么配 | `profiles/egern.md` | `policy_groups`(5) · `proxy_nameservers`(37) |
-| Stash 覆写怎么改 | `profiles/stash.md` | `#!replace`(5) · `direct-nameserver`(3) · `倍率三档`(5) |
+| Stash 覆写怎么改 | `profiles/stash.md` | `#!replace`(5) · `direct-nameserver`(3) · `policy-priority`(5) |
 | DNS 泄露怎么查 | `dns.md` | `抓包`(1) · `假 IP`(10) · `引导`(11) |
 | 规则集怎么选/多重 | `rulesets.md` | `重量`(4) · `体量`(5) · `刷新周期`(6) |
 | 改完怎么验证 | `ops.md` | `make_min`(7) · `升号`(7) · `动线`(8) |

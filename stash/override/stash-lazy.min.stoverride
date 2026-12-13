@@ -9,12 +9,10 @@ proxies:
     type: tailscale
 proxy-groups: #!replace
   - name: Proxy
-    type: url-test
+    type: smart
     include-all: true
-    filter: '(?i)^(?!.*(?:直连|DIRECT|Tailscale|剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB)).*$'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    filter: '(?i)((?!(?:直连|DIRECT|Tailscale)).)*$'
+    exclude-filter: '(?i)(剩余|流量|到期|过期|官网|订阅|重置|续费|Traffic|Expire|GB|Tailscale)'
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/Proxy.png
   - name: AI
     type: select

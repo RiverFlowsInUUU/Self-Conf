@@ -55,7 +55,7 @@
 | 豁免项 | 为什么刻意 |
 |:--|:--|
 | `Airport` 组只在 Surge/Egern | 那是它们的**订阅槽位组**；Clash 系用 `proxy-providers`，没有这个组 |
-| `Auto`/`Low Mult.`/`High Mult.` 只在 Clash/Stash | **倍率三档**结构；Surge/Egern 用 `policy-priority` 权重表达同一件事 |
+| `Auto`/`Low Mult.`/`High Mult.` **只在 Clash** | mihomo 无 `smart`，只能用「fallback + 倍率三档」表达；Stash 5.1+ 与 Surge/Egern 一样用原生 `smart` + `policy-priority` |
 | `rfu-ads` 去向不同（`surge=REJECT` vs 其余三侧 `AD`） | Surge 内置拦截口径直接挂 REJECT；Egern/Clash/Stash 挂 `AD` 组（面板可切 DIRECT）。⚠️ 2026-11-22 起 `awavenue-ads` 已移除；键名是**等价类归一后**的 canonical 名，豁免**必须登记全四侧**（否则未登记的侧可被任意改动而判绿） |
 
 ⚠️ **不要为「让判据变绿」往豁免表里塞条目** —— 它是「刻意差异的登记处」，
@@ -82,7 +82,7 @@
 | Surge / Egern | `smart` 组 + `policy-priority`（有序「正则:系数」多档，本仓五档） | `smart` 类型原生支持权重 |
 | mihomo **静态模板** | `url-test` ×3（`Low Mult.` / `Auto` / `High Mult.`） | `url-test` 无权重，用**分档**表达 |
 | mihomo **覆写脚本** | **做不到**（只对内联节点按倍率**排序**） | 生成期看不到 provider 节点名 |
-| Stash | 同静态模板（三档） | Stash 的 `smart` + `policy-priority` **仅 5.1+ Beta（TestFlight）**；**App Store 正式稳定版仍 5.0，尚不支持**，故用三档 `filter`（运行时求值，能看到节点名）。待稳定版升到 5.1+ 且真机实测 smart 可用后，再改用具名权重（语法同 Surge 的 `regex:coeff`）。 |
+| Stash | `smart` 组 + `policy-priority`（五档） | **5.1.0 已于 2026-12-11 正式发布**（App Store），支持 `type: smart` 与 `policy-priority`（数值越小优先级越高，与 Surge 同向）。故 Stash 与 Surge/Egern 同口径；clash 因 mihomo 无 smart 仍用 fallback+三档，由四侧闸门 F2 的 `SMART_REPR` 表示层映射承认。 |
 
 ⇒ 「为什么脚本做不到」的完整推导见 [`profiles/clash.md`](./profiles/clash.md) §7.2。
 

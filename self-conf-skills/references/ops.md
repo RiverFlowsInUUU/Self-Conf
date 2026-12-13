@@ -672,7 +672,7 @@ grep -rn "| Surge " self-conf-skills/references/ README.md SECURITY.md
 ④′ 若改了 `clash/profiles/routing.yaml`（静态模板）的组/规则/次序：**手工同步**
    `stash/override/{routing,lazy}.stoverride`。Stash 读不了 JS，故基准取**静态模板**
    —— 它的 `filter` 与模板一样运行时求值、能看到节点名 ⇒ 能做到脚本做不到的**倍率分档**
-   （故 stash 分流版是 25 组，而非脚本的 22 组）。
+   （故 stash 分流版是 22 组，与脚本同为 smart；clash 静态形态才是 25 组 = 22 + 倍率三档）。
    ✅ **漏改会被判据抓住**：`check_four_way_sync.py` 对拍四侧意图（F1 断言
    `clash` 与 `stash` 规则**逐字相同**、F2 断言组逐项相同、F3 断言规则集键序列相同），
    改了 clash 不改 stash ⇒ 判红。刻意差异走该文件顶部的豁免表。
