@@ -58,7 +58,7 @@ dns:
     Domestic-DNS:
     - https://223.5.5.5/dns-query
     - tls://223.5.5.5
-    - https://120.53.53.53/dns-query
+    - https://223.6.6.6/dns-query
     - tls://1.12.12.12
   # 四层 Forward（与分流版同构，first-match-wins）：
   #   ① 白名单 → Domestic-DNS：广告清单会误杀的那些功能域，必须抢在拒答之前拿到解析，
@@ -84,7 +84,7 @@ dns:
   proxy_nameservers:
   - https://223.5.5.5/dns-query
   - tls://223.5.5.5
-  - https://120.53.53.53/dns-query
+  - https://223.6.6.6/dns-query
   - tls://1.12.12.12
   # 抗污染：丢弃空路由式应答。
   block_ips:

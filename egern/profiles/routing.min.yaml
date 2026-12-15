@@ -19,7 +19,7 @@ dns:
     Domestic-DNS:
     - https://223.5.5.5/dns-query
     - tls://223.5.5.5
-    - https://120.53.53.53/dns-query
+    - https://223.6.6.6/dns-query
     - tls://1.12.12.12
   forward:
   - proxy_rule_set:
@@ -34,7 +34,7 @@ dns:
   proxy_nameservers:
   - https://223.5.5.5/dns-query
   - tls://223.5.5.5
-  - https://120.53.53.53/dns-query
+  - https://223.6.6.6/dns-query
   - tls://1.12.12.12
   block_ips:
   - 0.0.0.0
