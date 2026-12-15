@@ -44,7 +44,7 @@ proxy-groups: #!replace
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
   - name: OpenCode
     type: select
-    proxies: [Smart, Hong Kong, Taiwan, Japan, Singapore, United States, Other Regions]
+    proxies: [Smart, Hong Kong, Taiwan, Japan, Singapore, United States, Other Regions, DIRECT]
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
   - name: AI
     type: select

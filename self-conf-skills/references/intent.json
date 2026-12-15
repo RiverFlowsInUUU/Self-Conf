@@ -1180,7 +1180,8 @@
         "Japan",
         "Singapore",
         "United States",
-        "Other Regions"
+        "Other Regions",
+        "DIRECT"
        ],
        "name": "OpenCode",
        "type": "select"
@@ -1620,7 +1621,8 @@
         "Japan",
         "Singapore",
         "United States",
-        "Other Regions"
+        "Other Regions",
+        "DIRECT"
        ],
        "name": "OpenCode",
        "type": "select"
@@ -2060,7 +2062,8 @@
         "Japan",
         "Singapore",
         "United States",
-        "Other Regions"
+        "Other Regions",
+        "DIRECT"
        ],
        "name": "OpenCode",
        "type": "select"
@@ -2498,7 +2501,8 @@
         "Japan",
         "Singapore",
         "United States",
-        "Other Regions"
+        "Other Regions",
+        "DIRECT"
        ],
        "name": "OpenCode",
        "type": "select"

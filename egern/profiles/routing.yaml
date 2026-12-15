@@ -254,7 +254,7 @@ policy_groups:
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - select:
     name: OpenCode
-    # 独立组：成员与 `Proxy` 完全一致（Smart + 6 地区组）。
+    # 独立组：成员同 `Proxy`（Smart + 6 地区组），末尾追加 `DIRECT` 便于一键直连。
     policies:
     - Smart
     - Hong Kong
@@ -263,6 +263,7 @@ policy_groups:
     - Singapore
     - United States
     - Other Regions
+    - DIRECT
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
 - select:
     name: AI

@@ -80,6 +80,7 @@ proxy-groups:
   - Singapore
   - United States
   - Other Regions
+  - DIRECT
   icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
 - name: AI
   type: select

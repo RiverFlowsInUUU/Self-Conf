@@ -219,8 +219,8 @@ function main(config) {
     {
       name: "OpenCode",
       type: "select",
-      // 独立组：成员与 Proxy 完全一致（Smart + 6 地区组）
-      proxies: ["Smart", "Hong Kong", "Taiwan", "Japan", "Singapore", "United States", "Other Regions"],
+      // 独立组：成员同 Proxy（Smart + 6 地区组），末尾追加 DIRECT 便于一键直连
+      proxies: ["Smart", "Hong Kong", "Taiwan", "Japan", "Singapore", "United States", "Other Regions", "DIRECT"],
       icon: ICON + "opencode.png",
     },
 
