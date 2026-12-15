@@ -62,6 +62,14 @@ proxy-groups:
   - Singapore
   - United States
   icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+- name: Meta
+  type: select
+  proxies:
+  - United States
+  - Taiwan
+  - Japan
+  - Singapore
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - name: AI
   type: select
   proxies:
@@ -293,6 +301,13 @@ rule-providers:
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
     path: ./rule_provider/google-gemini.mrs
     interval: 86400
+  meta:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meta.mrs
+    path: ./rule_provider/meta.mrs
+    interval: 86400
   geoip-private:
     type: http
     behavior: ipcidr
@@ -373,6 +388,8 @@ rules:
 - RULE-SET,openai,ChatGPT
 - RULE-SET,google-gemini,Gemini
 - RULE-SET,Claude-Anthropic,Claude,no-resolve
+- RULE-SET,meta,Meta
+- DOMAIN-SUFFIX,museai.com,Meta
 - RULE-SET,category-ai-chat-!cn,AI
 - RULE-SET,RFU-AI,AI
 - DOMAIN-SUFFIX,music.youtube.com,YouTube Music

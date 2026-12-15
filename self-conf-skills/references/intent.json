@@ -993,11 +993,23 @@
       "egern": "DIRECT",
       "surge": "DIRECT"
      },
+     "meta": {
+      "clash": "Meta",
+      "egern": "Meta",
+      "stash": "Meta",
+      "surge": "Meta"
+     },
      "microsoft": {
       "clash": "Microsoft",
       "egern": "Microsoft",
       "stash": "Microsoft",
       "surge": "Microsoft"
+     },
+     "museai.com": {
+      "clash": "Meta",
+      "egern": "Meta",
+      "stash": "Meta",
+      "surge": "Meta"
      },
      "music.youtube.com": {
       "clash": "YouTube Music",
@@ -1142,6 +1154,16 @@
         "United States"
        ],
        "name": "Claude",
+       "type": "select"
+      },
+      {
+       "members": [
+        "United States",
+        "Taiwan",
+        "Japan",
+        "Singapore"
+       ],
+       "name": "Meta",
        "type": "select"
       },
       {
@@ -1364,6 +1386,20 @@
       {
        "kind": "RULE-SET",
        "options": [],
+       "source": "meta",
+       "source_norm": "meta",
+       "target": "Meta"
+      },
+      {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "museai.com",
+       "source_norm": "museai.com",
+       "target": "Meta"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [],
        "source": "category-ai-chat-!cn",
        "source_norm": "category-ai-chat-!cn",
        "target": "AI"
@@ -1538,6 +1574,16 @@
         "United States"
        ],
        "name": "Claude",
+       "type": "select"
+      },
+      {
+       "members": [
+        "United States",
+        "Taiwan",
+        "Japan",
+        "Singapore"
+       ],
+       "name": "Meta",
        "type": "select"
       },
       {
@@ -1780,6 +1826,20 @@
       {
        "kind": "rule_set",
        "options": [],
+       "source": "https://surge.bojin.co/geosite/meta",
+       "source_norm": "meta",
+       "target": "Meta"
+      },
+      {
+       "kind": "domain_suffix",
+       "options": [],
+       "source": "museai.com",
+       "source_norm": "museai.com",
+       "target": "Meta"
+      },
+      {
+       "kind": "rule_set",
+       "options": [],
        "source": "https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/AI.list",
        "source_norm": "rfu-ai",
        "target": "AI"
@@ -1934,6 +1994,16 @@
         "United States"
        ],
        "name": "Claude",
+       "type": "select"
+      },
+      {
+       "members": [
+        "United States",
+        "Taiwan",
+        "Japan",
+        "Singapore"
+       ],
+       "name": "Meta",
        "type": "select"
       },
       {
@@ -2156,6 +2226,20 @@
       {
        "kind": "RULE-SET",
        "options": [],
+       "source": "meta",
+       "source_norm": "meta",
+       "target": "Meta"
+      },
+      {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "museai.com",
+       "source_norm": "museai.com",
+       "target": "Meta"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [],
        "source": "category-ai-chat-!cn",
        "source_norm": "category-ai-chat-!cn",
        "target": "AI"
@@ -2328,6 +2412,16 @@
         "United States"
        ],
        "name": "Claude",
+       "type": "select"
+      },
+      {
+       "members": [
+        "United States",
+        "Taiwan",
+        "Japan",
+        "Singapore"
+       ],
+       "name": "Meta",
        "type": "select"
       },
       {
@@ -2575,6 +2669,22 @@
        "source": "https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list",
        "source_norm": "claude-anthropic",
        "target": "Claude"
+      },
+      {
+       "kind": "RULE-SET",
+       "options": [
+        "update-interval=604800"
+       ],
+       "source": "https://surge.bojin.co/geosite/meta",
+       "source_norm": "meta",
+       "target": "Meta"
+      },
+      {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "museai.com",
+       "source_norm": "museai.com",
+       "target": "Meta"
       },
       {
        "kind": "RULE-SET",

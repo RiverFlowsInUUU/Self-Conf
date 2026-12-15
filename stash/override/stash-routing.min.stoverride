@@ -1,6 +1,6 @@
 name: 'self-conf · 分流版'
 desc: |-
-  按应用 + 按地区细分：22 个策略组 / 24 份规则集 / 26 条规则（2026-11-22 移除 AWAvenue）。
+  按应用 + 按地区细分：23 个策略组 / 25 份规则集 / 28 条规则（2026-11-22 移除 AWAvenue）。
   与本仓 mihomo 分流版同结构；DNS 防泄露与广告拦截口径一致。
   适用于任意 Stash 订阅 —— 节点自动并入各组，无需填写订阅地址。
 category: 'self-conf'
@@ -38,6 +38,10 @@ proxy-groups: #!replace
     type: select
     proxies: [Taiwan, Japan, Singapore, United States]
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+  - name: Meta
+    type: select
+    proxies: [United States, Taiwan, Japan, Singapore]
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
   - name: AI
     type: select
     proxies: [Smart, Taiwan, Japan, Singapore, United States]
@@ -203,6 +207,12 @@ rule-providers: #!replace
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
     path: ./ruleset/google-gemini.mrs
     interval: 86400
+  meta:
+    behavior: domain
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meta.mrs
+    path: ./ruleset/meta.mrs
+    interval: 86400
   geoip-private:
     behavior: ipcidr
     format: mrs
@@ -273,6 +283,8 @@ rules: #!replace
   - RULE-SET,openai,ChatGPT
   - RULE-SET,google-gemini,Gemini
   - RULE-SET,Claude-Anthropic,Claude,no-resolve
+  - RULE-SET,meta,Meta
+  - DOMAIN-SUFFIX,museai.com,Meta
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
   - DOMAIN-SUFFIX,music.youtube.com,YouTube Music

@@ -1,4 +1,4 @@
-#! version=routing_v1.0.9
+#! version=routing_v1.0.10
 # ================================================================ routing（正式版 · 推荐）
 # 结构（与 Surge `routing.conf` 逐行对齐，内容与顺序均对拍）：
 #   ① `dns.forward` 由单条 catch-all 扩为 4 层：
@@ -241,6 +241,17 @@ policy_groups:
     - Singapore
     - United States
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+- select:
+    name: Meta
+    # Meta（Muse 等）—— 默认走美区（同 ChatGPT）。
+    # ⚠️ 不含 `Hong Kong`（同 ChatGPT）。
+    # ⚠️ **不写 `flatten`**（同 ChatGPT）。
+    policies:
+    - United States
+    - Taiwan
+    - Japan
+    - Singapore
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - select:
     name: AI
     # 首项 `Smart`（自动选优），其后是各地区组；**不含 `Hong Kong`**。
@@ -585,6 +596,14 @@ rules:
     match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: Claude
     update_interval: 604800
+- rule_set:
+    name: Meta
+    match: https://surge.bojin.co/geosite/meta
+    policy: Meta
+    update_interval: 604800
+- domain_suffix:
+    match: museai.com
+    policy: Meta
 # 通用 AI 兜底集（Repcz · 滚动维护）—— bm7 四条专属集在前已按家分流，这里收其余 AI 类域名。
 - rule_set:
     name: AI

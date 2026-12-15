@@ -74,7 +74,7 @@ BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GL
 APPEND_ONLY_ARRAYS = {"proxies"}
 
 FILES = {
-    "stash/override/stash-routing.stoverride": (22, 24, 26),
+    "stash/override/stash-routing.stoverride": (23, 25, 28),
     "stash/override/stash-lazy.stoverride": (3, 10, 13),
 }
 

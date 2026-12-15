@@ -1,4 +1,4 @@
-#! version=routing_v1.0.9
+#! version=routing_v1.0.10
 ipv6: false
 vif_only: true
 hijack_dns:
@@ -87,6 +87,14 @@ policy_groups:
     - Singapore
     - United States
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+- select:
+    name: Meta
+    policies:
+    - United States
+    - Taiwan
+    - Japan
+    - Singapore
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - select:
     name: AI
     policies:
@@ -330,6 +338,14 @@ rules:
     match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/claude-anthropic.list
     policy: Claude
     update_interval: 604800
+- rule_set:
+    name: Meta
+    match: https://surge.bojin.co/geosite/meta
+    policy: Meta
+    update_interval: 604800
+- domain_suffix:
+    match: museai.com
+    policy: Meta
 - rule_set:
     name: AI
     match: https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/AI.list

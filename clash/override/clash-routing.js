@@ -4,10 +4,10 @@
 //
 //  作用
 //    对任意 mihomo 订阅配置做整体覆写，使其与 clash/profiles/routing.yaml 一致：
-//      · 22 个策略组（Proxy + Smart + 3 个 AI 应用组 + AI + 8 个应用组 + Apple Update + AD + 6 地区组）
-//        ⚠️ 分解式字面相加必须等于 22：「4 个 AI 组 + AI」会把 AI 重复计数成 23。
-//           ChatGPT / Gemini / Claude 是 3 个 AI 应用组，AI 是它们之外的第 4 个。
-//      · 24 份规则集（20 份 MRS + 4 份 yaml）+ 26 条规则
+//      · 23 个策略组（Proxy + Smart + 4 个 AI 应用组 + AI + 8 个应用组 + Apple Update + AD + 6 地区组）
+//        ⚠️ 分解式字面相加必须等于 23：「5 个 AI 组 + AI」会把 AI 重复计数成 24。
+//           ChatGPT / Gemini / Claude / Meta 是 4 个 AI 应用组，AI 是它们之外的第 5 个。
+//      · 25 份规则集（21 份 MRS + 4 份 yaml）+ 28 条规则
 //        2026-11-22：移除 AWAvenue-Ads（一份 MRS 规则集及其分流规则，已并入 RFU-Ads 94%）。
 //        ⚠️ 这些数字由 self-conf-skills/gates/clash/check_header_numbers.py 与脚本实际输出对拍，
 //           改了策略组或规则后如不同步更新，CI 会判负。
@@ -209,6 +209,14 @@ function main(config) {
     },
 
     {
+      name: "Meta",
+      type: "select",
+      // 对齐 SC 的 Meta：美国 → 台湾 → 日本 → 新加坡
+      proxies: ["United States", "Taiwan", "Japan", "Singapore"],
+      icon: ICON + "meta-color.png",
+    },
+
+    {
       name: "AI",
       type: "select",
       // 对齐 SC 的 AI：Smart 打头，其后 台湾 → 日本 → 新加坡 → 美国
@@ -365,7 +373,7 @@ function main(config) {
     },
   ];
 
-  // ── 2. 规则集（20 份 MRS + 4 份 yaml）────────────────────────────────────
+  // ── 2. 规则集（21 份 MRS + 4 份 yaml）────────────────────────────────────
   const JS = "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
   const rp = config["rule-providers"];
 
@@ -373,7 +381,7 @@ function main(config) {
   [
     "apple-update", "spotify", "private", "category-ai-chat-!cn",
     "github", "youtube", "google", "microsoft", "apple-cn", "telegram", "twitter",
-    "cn", "openai", "google-gemini",
+    "cn", "openai", "google-gemini", "meta",
   ].forEach(function (c) {
     rp[c] = {
       type: "http",
@@ -469,6 +477,8 @@ function main(config) {
     "RULE-SET,openai,ChatGPT",
     "RULE-SET,google-gemini,Gemini",
     "RULE-SET,Claude-Anthropic,Claude,no-resolve",
+    "RULE-SET,meta,Meta",
+    "DOMAIN-SUFFIX,museai.com,Meta",
     "RULE-SET,category-ai-chat-!cn,AI",
     "RULE-SET,RFU-AI,AI",
     // YouTube Music：bm7 的 Clash 版清单也只有 music.youtube.com 一条，

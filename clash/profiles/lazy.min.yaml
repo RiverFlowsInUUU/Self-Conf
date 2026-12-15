@@ -1,4 +1,4 @@
-#! version=lazy_v1.0.9
+#! version=lazy_v1.0.10
 ipv6: false
 proxy-providers:
   Airport:

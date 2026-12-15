@@ -1,11 +1,11 @@
-#! version=routing_v1.0.9
+#! version=routing_v1.0.10
 # ============================================================================
 #  routing · 分流版（由 override/clash-routing.js 生成）
 # ============================================================================
 #  ⚠️ 本文件由 self-conf-skills/run/clash/build_profiles.py **自动生成**，请勿手工编辑。
 #     改配置请改 override/clash-routing.js 后重跑本脚本。
 #
-#  规模：25 个策略组 / 24 份规则集 / 26 条规则
+#  规模：26 个策略组 / 25 份规则集 / 28 条规则
 #
 # ⚠️ 导入前要改一处：
 #    `proxy-providers.Airport.url` —— 换成你自己的订阅地址。
@@ -112,6 +112,14 @@ proxy-groups:
       - Singapore
       - United States
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/claude-color.png
+  - name: Meta
+    type: select
+    proxies:
+      - United States
+      - Taiwan
+      - Japan
+      - Singapore
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
   - name: AI
     type: select
     proxies:
@@ -355,6 +363,13 @@ rule-providers:
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
     path: ./rule_provider/google-gemini.mrs
     interval: 86400
+  meta:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meta.mrs
+    path: ./rule_provider/meta.mrs
+    interval: 86400
   geoip-private:
     type: http
     behavior: ipcidr
@@ -435,6 +450,8 @@ rules:
   - RULE-SET,openai,ChatGPT
   - RULE-SET,google-gemini,Gemini
   - RULE-SET,Claude-Anthropic,Claude,no-resolve
+  - RULE-SET,meta,Meta
+  - DOMAIN-SUFFIX,museai.com,Meta
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
   - DOMAIN-SUFFIX,music.youtube.com,YouTube Music
