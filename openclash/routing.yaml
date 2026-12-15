@@ -70,6 +70,17 @@ proxy-groups:
   - Japan
   - Singapore
   icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
+- name: OpenCode
+  type: select
+  proxies:
+  - Smart
+  - Hong Kong
+  - Taiwan
+  - Japan
+  - Singapore
+  - United States
+  - Other Regions
+  icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
 - name: AI
   type: select
   proxies:
@@ -390,6 +401,7 @@ rules:
 - RULE-SET,Claude-Anthropic,Claude,no-resolve
 - RULE-SET,meta,Meta
 - DOMAIN-SUFFIX,museai.com,Meta
+- DOMAIN-SUFFIX,opencode.ai,OpenCode
 - RULE-SET,category-ai-chat-!cn,AI
 - RULE-SET,RFU-AI,AI
 - DOMAIN-SUFFIX,music.youtube.com,YouTube Music

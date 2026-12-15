@@ -253,6 +253,18 @@ policy_groups:
     - Singapore
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - select:
+    name: OpenCode
+    # 独立组：成员与 `Proxy` 完全一致（Smart + 6 地区组）。
+    policies:
+    - Smart
+    - Hong Kong
+    - Taiwan
+    - Japan
+    - Singapore
+    - United States
+    - Other Regions
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
+- select:
     name: AI
     # 首项 `Smart`（自动选优），其后是各地区组；**不含 `Hong Kong`**。
     # ⚠️ **不写 `flatten`**（同 ChatGPT）。
@@ -604,6 +616,9 @@ rules:
 - domain_suffix:
     match: museai.com
     policy: Meta
+- domain_suffix:
+    match: opencode.ai
+    policy: OpenCode
 # 通用 AI 兜底集（Repcz · 滚动维护）—— bm7 四条专属集在前已按家分流，这里收其余 AI 类域名。
 - rule_set:
     name: AI

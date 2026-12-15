@@ -9,8 +9,8 @@
 [![Surge](https://img.shields.io/badge/Surge-iOS%20%7C%20macOS-1f6feb?style=flat-square)](#-各美其美--皆合心意)
 [![Egern](https://img.shields.io/badge/Egern-iOS%20%7C%20macOS-0969da?style=flat-square)](#-各美其美--皆合心意)
 [![mihomo](https://img.shields.io/badge/mihomo-Clash%20Meta-8250df?style=flat-square)](#-各美其美--皆合心意)
-[![Groups](https://img.shields.io/badge/Groups-24%20%7C%2024%20%7C%2026-8250df?style=flat-square)](#-井然有序)
-[![Rules](https://img.shields.io/badge/Rules-27%20%7C%2027%20%7C%2028-dc3545?style=flat-square)](#-井然有序)
+[![Groups](https://img.shields.io/badge/Groups-25%20%7C%2025%20%7C%2027-8250df?style=flat-square)](#-井然有序)
+[![Rules](https://img.shields.io/badge/Rules-28%20%7C%2028%20%7C%2029-dc3545?style=flat-square)](#-井然有序)
 [![DNS](https://img.shields.io/badge/DNS-Zero%20Leak-2ea043?style=flat-square)](#-隐私至上--无-dns-泄露)
 [![License](https://img.shields.io/badge/License-MIT-dfb317?style=flat-square)](LICENSE)
 [![CI](https://github.com/RiverFlowsInUUU/self-conf/actions/workflows/ci.yml/badge.svg)](https://github.com/RiverFlowsInUUU/self-conf/actions/workflows/ci.yml)
@@ -58,7 +58,7 @@ mihomo 取 `.js`，Stash 取 `.stoverride`。
 | 🛑 `AD` | ✅ | ✅ |
 | 🇭🇰 `Hong Kong` · 🇨🇳 `Taiwan` · 🇯🇵 `Japan`<br>🇸🇬 `Singapore` · 🇺🇸 `United States`<br>🇦🇶 `Other Regions` | - | ✅ |
 
-分流版组数：**Surge / Egern 24 组 · 27 条规则**。**mihomo 26 组 · 28 条规则**。**OpenClash 23 组**（真 smart 带权重）。
+分流版组数：**Surge / Egern 25 组 · 28 条规则**。**mihomo 27 组 · 29 条规则**。**OpenClash 24 组**（真 smart 带权重）。
 
 ## 🌐 隐私至上 · 无 DNS 泄露
 

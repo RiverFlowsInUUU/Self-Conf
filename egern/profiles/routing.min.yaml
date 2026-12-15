@@ -96,6 +96,17 @@ policy_groups:
     - Singapore
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
 - select:
+    name: OpenCode
+    policies:
+    - Smart
+    - Hong Kong
+    - Taiwan
+    - Japan
+    - Singapore
+    - United States
+    - Other Regions
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
+- select:
     name: AI
     policies:
     - Smart
@@ -346,6 +357,9 @@ rules:
 - domain_suffix:
     match: museai.com
     policy: Meta
+- domain_suffix:
+    match: opencode.ai
+    policy: OpenCode
 - rule_set:
     name: AI
     match: https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/AI.list

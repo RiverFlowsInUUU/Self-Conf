@@ -4,10 +4,10 @@
 //
 //  作用
 //    对任意 mihomo 订阅配置做整体覆写，使其与 clash/profiles/routing.yaml 一致：
-//      · 23 个策略组（Proxy + Smart + 4 个 AI 应用组 + AI + 8 个应用组 + Apple Update + AD + 6 地区组）
-//        ⚠️ 分解式字面相加必须等于 23：「5 个 AI 组 + AI」会把 AI 重复计数成 24。
+//      · 24 个策略组（Proxy + Smart + 4 个 AI 应用组 + AI + 9 个应用组 + Apple Update + AD + 6 地区组）
+//        ⚠️ 分解式字面相加必须等于 24：「5 个 AI 组 + AI」会把 AI 重复计数成 25。
 //           ChatGPT / Gemini / Claude / Meta 是 4 个 AI 应用组，AI 是它们之外的第 5 个。
-//      · 25 份规则集（21 份 MRS + 4 份 yaml）+ 28 条规则
+//      · 25 份规则集（21 份 MRS + 4 份 yaml）+ 29 条规则
 //        2026-11-22：移除 AWAvenue-Ads（一份 MRS 规则集及其分流规则，已并入 RFU-Ads 94%）。
 //        ⚠️ 这些数字由 self-conf-skills/gates/clash/check_header_numbers.py 与脚本实际输出对拍，
 //           改了策略组或规则后如不同步更新，CI 会判负。
@@ -214,6 +214,14 @@ function main(config) {
       // 对齐 SC 的 Meta：美国 → 台湾 → 日本 → 新加坡
       proxies: ["United States", "Taiwan", "Japan", "Singapore"],
       icon: ICON + "meta-color.png",
+    },
+
+    {
+      name: "OpenCode",
+      type: "select",
+      // 独立组：成员与 Proxy 完全一致（Smart + 6 地区组）
+      proxies: ["Smart", "Hong Kong", "Taiwan", "Japan", "Singapore", "United States", "Other Regions"],
+      icon: ICON + "opencode.png",
     },
 
     {
@@ -479,6 +487,7 @@ function main(config) {
     "RULE-SET,Claude-Anthropic,Claude,no-resolve",
     "RULE-SET,meta,Meta",
     "DOMAIN-SUFFIX,museai.com,Meta",
+    "DOMAIN-SUFFIX,opencode.ai,OpenCode",
     "RULE-SET,category-ai-chat-!cn,AI",
     "RULE-SET,RFU-AI,AI",
     // YouTube Music：bm7 的 Clash 版清单也只有 music.youtube.com 一条，

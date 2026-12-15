@@ -5,7 +5,7 @@
 #  ⚠️ 本文件由 self-conf-skills/run/clash/build_profiles.py **自动生成**，请勿手工编辑。
 #     改配置请改 override/clash-routing.js 后重跑本脚本。
 #
-#  规模：26 个策略组 / 25 份规则集 / 28 条规则
+#  规模：27 个策略组 / 25 份规则集 / 29 条规则
 #
 # ⚠️ 导入前要改一处：
 #    `proxy-providers.Airport.url` —— 换成你自己的订阅地址。
@@ -120,6 +120,17 @@ proxy-groups:
       - Japan
       - Singapore
     icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/meta-color.png
+  - name: OpenCode
+    type: select
+    proxies:
+      - Smart
+      - Hong Kong
+      - Taiwan
+      - Japan
+      - Singapore
+      - United States
+      - Other Regions
+    icon: https://raw.githubusercontent.com/RiverFlowsInUUU/self-conf/main/icons/opencode.png
   - name: AI
     type: select
     proxies:
@@ -452,6 +463,7 @@ rules:
   - RULE-SET,Claude-Anthropic,Claude,no-resolve
   - RULE-SET,meta,Meta
   - DOMAIN-SUFFIX,museai.com,Meta
+  - DOMAIN-SUFFIX,opencode.ai,OpenCode
   - RULE-SET,category-ai-chat-!cn,AI
   - RULE-SET,RFU-AI,AI
   - DOMAIN-SUFFIX,music.youtube.com,YouTube Music

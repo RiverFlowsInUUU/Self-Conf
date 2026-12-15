@@ -1021,6 +1021,12 @@
       "stash": "ChatGPT",
       "surge": "ChatGPT"
      },
+     "opencode.ai": {
+      "clash": "OpenCode",
+      "egern": "OpenCode",
+      "stash": "OpenCode",
+      "surge": "OpenCode"
+     },
      "private": {
       "clash": "DIRECT",
       "egern": "DIRECT",
@@ -1164,6 +1170,19 @@
         "Singapore"
        ],
        "name": "Meta",
+       "type": "select"
+      },
+      {
+       "members": [
+        "Smart",
+        "Hong Kong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Other Regions"
+       ],
+       "name": "OpenCode",
        "type": "select"
       },
       {
@@ -1398,6 +1417,13 @@
        "target": "Meta"
       },
       {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "opencode.ai",
+       "source_norm": "opencode.ai",
+       "target": "OpenCode"
+      },
+      {
        "kind": "RULE-SET",
        "options": [],
        "source": "category-ai-chat-!cn",
@@ -1584,6 +1610,19 @@
         "Singapore"
        ],
        "name": "Meta",
+       "type": "select"
+      },
+      {
+       "members": [
+        "Smart",
+        "Hong Kong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Other Regions"
+       ],
+       "name": "OpenCode",
        "type": "select"
       },
       {
@@ -1838,6 +1877,13 @@
        "target": "Meta"
       },
       {
+       "kind": "domain_suffix",
+       "options": [],
+       "source": "opencode.ai",
+       "source_norm": "opencode.ai",
+       "target": "OpenCode"
+      },
+      {
        "kind": "rule_set",
        "options": [],
        "source": "https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/AI.list",
@@ -2004,6 +2050,19 @@
         "Singapore"
        ],
        "name": "Meta",
+       "type": "select"
+      },
+      {
+       "members": [
+        "Smart",
+        "Hong Kong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Other Regions"
+       ],
+       "name": "OpenCode",
        "type": "select"
       },
       {
@@ -2238,6 +2297,13 @@
        "target": "Meta"
       },
       {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "opencode.ai",
+       "source_norm": "opencode.ai",
+       "target": "OpenCode"
+      },
+      {
        "kind": "RULE-SET",
        "options": [],
        "source": "category-ai-chat-!cn",
@@ -2422,6 +2488,19 @@
         "Singapore"
        ],
        "name": "Meta",
+       "type": "select"
+      },
+      {
+       "members": [
+        "Smart",
+        "Hong Kong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Other Regions"
+       ],
+       "name": "OpenCode",
        "type": "select"
       },
       {
@@ -2685,6 +2764,13 @@
        "source": "museai.com",
        "source_norm": "museai.com",
        "target": "Meta"
+      },
+      {
+       "kind": "DOMAIN-SUFFIX",
+       "options": [],
+       "source": "opencode.ai",
+       "source_norm": "opencode.ai",
+       "target": "OpenCode"
       },
       {
        "kind": "RULE-SET",
