@@ -890,7 +890,7 @@ mihomo 的解析器不是一个，而是**各管一段路**。混用会让「本
 | `nameserver` | 主解析器 —— 需要本地解析出真实 IP 的域名 | `dns.cloudflare.com` · `dns.google` | 同左 |
 | `fallback` | 后备解析器（`fallback-filter` 判定污染时用） | 同 `nameserver` 两条 | ❌ **无** |
 | `nameserver-policy` | 按域名换解析器（**优先于** `nameserver` / `fallback`） | 3 条（§14） | 3 条 |
-| `proxy-server-nameserver` | **代理节点域名**（出口 ③，鸡生蛋） | `doh.18bit.cn` · `dns.alidns.com` | `223.5.5.5` · `120.53.53.53` |
+| `proxy-server-nameserver` | **代理节点域名**（出口 ③，鸡生蛋） | `doh.18bit.cn` · `dns.alidns.com` | `223.5.5.5` · `223.6.6.6` |
 | `direct-nameserver` | **`DIRECT` 出站**的域名 —— 直连流量也不碰系统 DNS | 同 `proxy-server-nameserver` | 同左 |
 | `default-nameserver` | **引导**：解析其他 DNS 服务器自身的域名 | `223.5.5.5` · `119.29.29.29` | 同左 |
 
@@ -2222,7 +2222,7 @@ mihomo 的解析器不是一个，而是各管一段路。混用会让「本不�
 |:--|:--|:--|
 | `nameserver` | 主解析器 —— 需要本地解析出真实 IP 的域名 | 境外 DoH：`dns.cloudflare.com` · `dns.google` |
 | `nameserver-policy` | 按域名换解析器（优先于 `nameserver`） | `geosite:private,cn` → 国内 DoH |
-| `proxy-server-nameserver` | 代理节点域名（出口 ③） | 国内 DoH：`223.5.5.5` · `120.53.53.53` |
+| `proxy-server-nameserver` | 代理节点域名（出口 ③） | 国内 DoH：`223.5.5.5` · `223.6.6.6` |
 | `direct-nameserver` | `DIRECT` 出站的域名 —— 直连流量也不碰系统 DNS | 国内 DoH：同上 |
 | `default-nameserver` | 解析**其他 DNS 服务器自身的域名** | 纯 IP：`223.5.5.5` · `119.29.29.29` |
 

@@ -566,10 +566,8 @@ dns:
     Domestic-DNS:                 # 国内域名 → 国内加密 DNS。★ 全部写 IP 字面量：
     - https://223.5.5.5/dns-query  #   端点上每写一个主机名，官方就会用明文 bootstrap 解析它一次
     - https://223.6.6.6/dns-query  #   （bootstrap 用途①）。写 IP 则一次都不产生，且零依赖。
-    - https://1.12.12.12/dns-query #   下面 6 个已实测通过（含证书覆盖 IP），两家机构 × 两种协议。
-    - https://120.53.53.53/dns-query
-    - tls://223.5.5.5
-    - tls://1.12.12.12
+    - tls://223.5.5.5              #   4 个已实测通过（含证书覆盖 IP），两家机构 × 两种协议。
+    - tls://1.12.12.12             #   腾讯 DoH(120.53.53.53) 对境外网络不稳，已移除；其 DoT 保留。
     Foreign-DNS:                  # ★ 一律 IP 字面量，杜绝 bootstrap 解析
     - https://8.8.8.8/dns-query    # 需在 rules 里把这些 IP 显式判给 Proxy，链路才是
     - https://8.8.4.4/dns-query    # 「设备 → 代理 → 8.8.8.8」，从国内蜂窝也能建起来。
@@ -603,11 +601,9 @@ dns:
   proxy_nameservers:
   - https://223.5.5.5/dns-query
   - https://223.6.6.6/dns-query
-  - https://1.12.12.12/dns-query
-  - https://120.53.53.53/dns-query
   - tls://223.5.5.5
   - tls://1.12.12.12
-  # ⚠️ 如果你发现"节点连不上"，第一件事是注释掉这 6 行（等价于回到 f6 的行为）。
+  # ⚠️ 如果你发现"节点连不上"，第一件事是注释掉这 4 行（等价于回到 f6 的行为）。
   hosts:                          # ★ 把上面 DoH 域名钉到 IP（仅当 IP 固定）
     dns.alidns.com: [223.5.5.5, 223.6.6.6]
     doh.pub: [1.12.12.12, 120.53.53.53]

@@ -279,12 +279,12 @@ function main(config) {
     // 只解析**代理节点域名**（连节点前还没有代理可用，鸡生蛋问题）
     "proxy-server-nameserver": [
       "https://223.5.5.5/dns-query",
-      "https://120.53.53.53/dns-query",
+      "https://223.6.6.6/dns-query",
     ],
     // 只解析 DIRECT 出站的域名 —— 直连流量也不碰系统 DNS
     "direct-nameserver": [
       "https://223.5.5.5/dns-query",
-      "https://120.53.53.53/dns-query",
+      "https://223.6.6.6/dns-query",
     ],
     // 主解析器
     nameserver: [
@@ -302,11 +302,11 @@ function main(config) {
       // 同时统一用 rule-set: 前缀（与分流版一致，本仓规则集都是 rule-provider）。
       "rule-set:private": [
         "https://223.5.5.5/dns-query",
-        "https://120.53.53.53/dns-query",
+        "https://223.6.6.6/dns-query",
       ],
       "rule-set:cn": [
         "https://223.5.5.5/dns-query",
-        "https://120.53.53.53/dns-query",
+        "https://223.6.6.6/dns-query",
       ],
     },
 

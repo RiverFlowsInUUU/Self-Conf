@@ -267,7 +267,7 @@ dns: #!replace
   # 代理节点域名的解析（连节点前还没有代理可用，鸡生蛋问题）
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
-    - https://120.53.53.53/dns-query
+    - https://223.6.6.6/dns-query
 
   # 以下域名返回真实 IP 而非假 IP ——
   # 这些服务（NTP / STUN / 局域网发现 / 连通性探测）拿到假 IP 会失效。
